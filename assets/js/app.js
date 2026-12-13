@@ -1064,7 +1064,7 @@
           "<p>An independent student-built community concept for KIET students to connect, collaborate and grow.</p>" +
           '<div class="footer__social"><a class="icon-btn" href="#" aria-label="LinkedIn (demo link)">' + CC.icon("linkedin") + '</a><a class="icon-btn" href="#" aria-label="GitHub (demo link)">' + CC.icon("github") + '</a><a class="icon-btn" href="contact.html" aria-label="Email us">' + CC.icon("mail") + "</a></div>" +
         "</div>" +
-        col("Explore", [["people.html", "People"], ["campus-circle.html", "Campus Circle"], ["opportunities.html", "Opportunities"], ["resources.html", "Resources"], ["events.html", "Events"]]) +
+        col("Explore", [["campus-hub.html", "Campus Hub"], ["opportunities.html", "Opportunities"], ["resources.html", "Resources"], ["events.html", "Events"]]) +
         col("Account", [["register.html", "Create account"], ["login.html", "Log in"], ["verify.html", "Verify profile"], ["my-profile.html", "My profile"]]) +
         col("Company", [["about.html", "About"], ["contact.html", "Contact"], ["faq.html", "FAQ"], ["coming-soon.html", "Roadmap"]]) +
         col("Legal", [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"]]) +
