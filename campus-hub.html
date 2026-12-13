@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Campus Hub · Campus Connect</title>
+  <meta name="description" content="Discover KIET students, seniors and alumni, find relevant connections and explore collaboration opportunities.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/campus-circle.css">
+  <link rel="stylesheet" href="assets/css/campus-hub.css">
+  <script>document.documentElement.setAttribute("data-theme","light");</script>
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/components.js" defer></script>
+  <script src="assets/js/campus-circle-data.js" defer></script>
+  <script src="assets/js/pages/people.js" defer></script>
+  <script src="assets/js/pages/campus-circle.js" defer></script>
+</head>
+<body data-page="campus-hub">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+  <main id="main" tabindex="-1">
+    <div class="container campus-hub">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Campus Hub</span></nav>
+      <section class="hub-hero">
+        <div>
+          <span class="eyebrow">Your campus community, in one place</span>
+          <h1>Welcome to <span>Campus Hub.</span></h1>
+          <p>Discover students, connect with seniors and alumni, find people with shared ambitions, and turn ideas into collaborations.</p>
+          <div class="btn-row"><a class="btn btn--primary" href="#hub-discover">Explore members</a><a class="btn btn--outline" href="#my-circle-profile">Set up your interests</a></div>
+        </div>
+        <div class="hub-hero__art" aria-hidden="true"><div class="hub-orbit hub-orbit--one"></div><div class="hub-orbit hub-orbit--two"></div><div class="hub-hero__center"><span>CH</span></div><span class="hub-float hub-float--one">People</span><span class="hub-float hub-float--two">Skills</span><span class="hub-float hub-float--three">Ideas</span></div>
+      </section>
+      <section class="hub-shortcuts" aria-label="Campus Hub sections">
+        <a href="#hub-discover"><strong>Explore members</strong><span>Search students, seniors and alumni</span></a>
+        <a href="#discover"><strong>Recommended connections</strong><span>Find relevant peers and collaborators</span></a>
+        <a href="#my-circle-profile"><strong>Your interests</strong><span>Help improve your recommendations</span></a>
+        <a href="#collaborate"><strong>Collaboration ideas</strong><span>Discover projects and learning groups</span></a>
+      </section>
+      <section id="hub-discover" class="hub-section">
+        <div class="hub-section__head"><div><span class="eyebrow">Discover your community</span><h2>Explore members</h2><p>Search the existing campus directory and filter by member type, department, batch, skills and verification status.</p></div></div>
+        <div class="mt-3"><form id="people-filters" class="listing" role="search" aria-label="Search and filter people">
+        <!-- Filters: sidebar on desktop, bottom sheet on mobile -->
+        <div class="filters-sheet" id="filters-sheet">
+          <div class="filters-sheet__backdrop" data-sheet-close></div>
+          <aside class="filters" aria-labelledby="filters-title">
+            <div class="filters__head">
+              <h2 id="filters-title">Filters</h2>
+              <div class="btn-row">
+                <button type="reset" class="btn btn--ghost btn--sm">Clear all</button>
+                <button type="button" class="icon-btn filters__close" data-sheet-close aria-label="Close filters"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              </div>
+            </div>
+
+            <fieldset class="filters__group">
+              <legend>Member type</legend>
+              <div class="check-list" id="role-options"></div>
+            </fieldset>
+
+            <fieldset class="filters__group">
+              <legend>Verification</legend>
+              <div class="check-list" id="verification-options"></div>
+            </fieldset>
+
+            <div class="filters__group">
+              <label for="f-department">Department</label>
+              <select id="f-department" name="department"><option value="">All departments</option></select>
+            </div>
+
+            <div class="filters__group">
+              <label for="f-batch">Batch (graduation year)</label>
+              <select id="f-batch" name="batch"><option value="">All batches</option></select>
+            </div>
+
+            <div class="filters__group">
+              <label for="f-skill">Skill</label>
+              <select id="f-skill" name="skill"><option value="">All skills</option></select>
+            </div>
+
+            <fieldset class="filters__group">
+              <legend>My list</legend>
+              <div class="check-list">
+                <label class="check"><input type="checkbox" name="saved" value="1"><span>Saved only</span></label>
+              </div>
+            </fieldset>
+
+            <div class="filters__foot">
+              <button type="reset" class="btn btn--outline">Clear</button>
+              <button type="button" class="btn btn--primary" data-sheet-close>Show <span data-result-count>0</span> results</button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Results -->
+        <section aria-labelledby="results-title">
+          <h2 id="results-title" class="sr-only">Results</h2>
+          <div class="listing__toolbar">
+            <div class="input-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <label for="f-q" class="sr-only">Search by name, skill, company</label>
+              <input id="f-q" type="search" name="q" placeholder="Search name, skill, company…" autocomplete="off">
+            </div>
+            <label for="f-sort" class="sr-only">Sort by</label>
+            <select id="f-sort" name="sort">
+              <option value="relevance">Sort: Recommended</option>
+              <option value="name">Name (A–Z)</option>
+              <option value="batch-desc">Batch (newest)</option>
+              <option value="batch-asc">Batch (oldest)</option>
+              <option value="connections">Most connected</option>
+            </select>
+            <button type="button" class="btn btn--outline filter-toggle" id="filter-toggle" aria-controls="filters-sheet" aria-expanded="false">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+              Filters <span class="count" id="filter-count"></span>
+            </button>
+          </div>
+
+          <div class="listing__summary">
+            <p aria-live="polite" id="result-summary">Loading people…</p>
+            <div class="active-filters" id="active-filters"></div>
+          </div>
+
+          <div class="grid grid--3" id="people-grid"></div>
+        </section>
+      </form></div>
+      </section>
+      <section id="discover" class="ccircle-section">
+        <div class="ccircle-section__head"><div><span class="eyebrow">Recommended connections</span><h2>People worth learning with</h2><p>Suggestions are based on interests, complementary skills, goals and collaboration preferences.</p></div><span class="badge badge--muted">Sample profiles</span></div>
+        <div class="ccircle-layout">
+          <aside class="ccircle-filters card">
+            <div class="ccircle-filter-head"><h3>Refine discovery</h3><button class="link-btn" type="button" id="circle-clear">Clear</button></div>
+            <label class="field-label" for="circle-search">Search</label><input class="input" id="circle-search" type="search" placeholder="Name, interest or skill">
+            <label class="field-label" for="circle-course">Course</label><select class="input" id="circle-course"><option value="">All courses</option><option>MCA</option><option>B.Tech</option><option>MBA</option><option>BCA</option></select>
+            <label class="field-label" for="circle-batch">Batch</label><select class="input" id="circle-batch"><option value="">All batches</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option></select>
+            <label class="field-label" for="circle-interest">Interest</label><select class="input" id="circle-interest"><option value="">All interests</option></select>
+            <label class="field-label" for="circle-skill">Skill</label><select class="input" id="circle-skill"><option value="">All skills</option></select>
+            <label class="field-label" for="circle-experience">Experience</label><select class="input" id="circle-experience"><option value="">Any level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+            <label class="field-label" for="circle-collab">Looking for</label><select class="input" id="circle-collab"><option value="">Any collaboration</option><option>Project partner</option><option>Learning partner</option><option>Startup partner</option><option>Interest community</option></select>
+          </aside>
+          <div class="ccircle-results">
+            <div class="ccircle-toolbar"><div><strong id="circle-result-count">0 students</strong><span class="muted"> · Demo data</span></div><label class="sr-only" for="circle-sort">Sort students</label><select id="circle-sort" class="input input--compact"><option value="match">Best match</option><option value="name">Name A–Z</option></select></div>
+            <div id="circle-student-grid" class="ccircle-grid" aria-live="polite"><div class="panel">Loading demonstration profiles…</div></div>
+          </div>
+        </div>
+      </section>
+      <section id="my-circle-profile" class="ccircle-section">
+        <div class="ccircle-section__head"><div><span class="eyebrow">Your interests</span><h2>Create your interest profile</h2><p>This local demo profile is saved only in this browser. It is not sent to a server or shown to real students.</p></div><span class="badge badge--warning">Local demo only</span></div>
+        <form id="circle-profile-form" class="card ccircle-form">
+          <div id="circle-account-summary" class="ccircle-account-summary" aria-live="polite"></div>
+          <div class="ccircle-form__grid">
+            <div><label class="field-label" for="circle-intro">Short introduction</label><textarea class="input" id="circle-intro" rows="3" maxlength="240" placeholder="What are you learning or hoping to build?"></textarea></div>
+            <div><label class="field-label" for="circle-goals">Career aspirations</label><input class="input" id="circle-goals" maxlength="120" placeholder="e.g. Software development, AI/ML"></div>
+            <div><label class="field-label" for="circle-interests">Interests (comma-separated)</label><input class="input" id="circle-interests" maxlength="240" placeholder="Python, AI, robotics, reading"></div>
+            <div><label class="field-label" for="circle-skills">Current skills (comma-separated)</label><input class="input" id="circle-skills" maxlength="240" placeholder="HTML, CSS, JavaScript"></div>
+            <div><label class="field-label" for="circle-learning">Want to learn (comma-separated)</label><input class="input" id="circle-learning" maxlength="240" placeholder="React, Node.js, cloud"></div>
+            <div><label class="field-label" for="circle-level">Experience level</label><select class="input" id="circle-level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+            <div><label class="field-label" for="circle-preferences">Preferred collaboration</label><select class="input" id="circle-preferences"><option>Learning partner</option><option>Project partner</option><option>Startup partner</option><option>Interest community</option></select></div>
+          </div>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">Save demo profile</button><button class="btn btn--outline" type="button" id="circle-profile-reset">Reset</button><span id="circle-profile-status" class="muted" role="status"></span></div>
+        </form>
+      </section>
+      <section id="collaborate" class="ccircle-section">
+        <div class="ccircle-section__head"><div><span class="eyebrow">Make an idea real</span><h2>Startup & project collaboration</h2><p>Explore fictional ideas or add a local demonstration idea of your own.</p></div><button class="btn btn--primary" id="circle-new-idea" type="button">+ Create an idea</button></div>
+        <div class="ccircle-categories">
+          <button type="button" class="ccircle-category is-active" data-idea-category="">All ideas</button><button type="button" class="ccircle-category" data-idea-category="Startup partner">Startup partners</button><button type="button" class="ccircle-category" data-idea-category="Project partner">Project partners</button><button type="button" class="ccircle-category" data-idea-category="Learning partner">Learning partners</button><button type="button" class="ccircle-category" data-idea-category="Interest community">Interest communities</button>
+        </div>
+        <div id="circle-idea-grid" class="ccircle-ideas"></div>
+        <p id="circle-idea-status" class="muted" role="status" aria-live="polite"></p>
+        <form id="circle-idea-form" class="card ccircle-form ccircle-idea-form" hidden>
+          <h3>Create a collaboration idea</h3>
+          <p class="muted">Saved locally in this browser only. Do not enter confidential or personal information.</p>
+          <label class="field-label" for="idea-title">Idea title</label><input class="input" id="idea-title" required maxlength="90" placeholder="e.g. AI-powered study planner">
+          <label class="field-label" for="idea-description">What do you want to build?</label><textarea class="input" id="idea-description" rows="3" required maxlength="500" placeholder="Describe the idea and the kind of help you need."></textarea>
+          <label class="field-label" for="idea-skills">Skills needed (comma-separated)</label><input class="input" id="idea-skills" maxlength="180" placeholder="Python, UI/UX, research">
+          <label class="field-label" for="idea-type">Collaboration type</label><select class="input" id="idea-type"><option>Project partner</option><option>Startup partner</option><option>Learning partner</option><option>Interest community</option></select>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">Save idea</button><button class="btn btn--outline" id="circle-cancel-idea" type="button">Cancel</button></div>
+        </form>
+      </section>
+      <div class="ccircle-security" role="note"><strong>Student safety notice</strong><p>Campus Hub is currently a frontend demonstration. Profiles and ideas are sample/local data. Connection requests, messaging, private student details and real applications remain unavailable until secure server-side authentication, email verification and authorization are implemented.</p></div>
+
+    </div>
+  </main>
+  <div id="app-footer"></div>
+</body>
+</html>
