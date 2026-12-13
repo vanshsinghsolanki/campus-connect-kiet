@@ -871,7 +871,8 @@
     { page: "people", href: "people.html", label: "People", icon: "users" },
     { page: "opportunities", href: "opportunities.html", label: "Opportunities", short: "Jobs", icon: "briefcase" },
     { page: "resources", href: "resources.html", label: "Resources", icon: "book" },
-    { page: "events", href: "events.html", label: "Events", icon: "calendar" }
+    { page: "events", href: "events.html", label: "Events", icon: "calendar" },
+    { page: "campus-circle", href: "campus-circle.html", label: "Campus Circle", icon: "users" }
   ];
 
   var LOGO = '<img class="brand__mark" src="assets/img/brand/kiet-logo.webp" alt="KIET Deemed to be University" width="144" height="60">';
