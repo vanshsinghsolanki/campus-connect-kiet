@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/campus-circle.css">
   <link rel="stylesheet" href="assets/css/campus-hub.css">
-  <script>document.documentElement.setAttribute("data-theme","light");</script>
+  <script>try{var savedTheme=JSON.parse(localStorage.getItem("cc:theme")||"\"light\"");document.documentElement.setAttribute("data-theme",savedTheme==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/components.js" defer></script>
