@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">\n  <link rel="stylesheet" href="assets/css/campus-circle.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/campus-circle.css">
   <script>document.documentElement.setAttribute("data-theme","light");</script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/app.js" defer></script>
@@ -64,6 +65,7 @@
       <section id="my-circle-profile" class="ccircle-section">
         <div class="ccircle-section__head"><div><span class="eyebrow">Your interests</span><h2>Create your interest profile</h2><p>This local demo profile is saved only in this browser. It is not sent to a server or shown to real students.</p></div><span class="badge badge--warning">Local demo only</span></div>
         <form id="circle-profile-form" class="card ccircle-form">
+          <div id="circle-account-summary" class="ccircle-account-summary" aria-live="polite"></div>
           <div class="ccircle-form__grid">
             <div><label class="field-label" for="circle-intro">Short introduction</label><textarea class="input" id="circle-intro" rows="3" maxlength="240" placeholder="What are you learning or hoping to build?"></textarea></div>
             <div><label class="field-label" for="circle-goals">Career aspirations</label><input class="input" id="circle-goals" maxlength="120" placeholder="e.g. Software development, AI/ML"></div>
@@ -82,6 +84,7 @@
           <button type="button" class="ccircle-category is-active" data-idea-category="">All ideas</button><button type="button" class="ccircle-category" data-idea-category="Startup partner">Startup partners</button><button type="button" class="ccircle-category" data-idea-category="Project partner">Project partners</button><button type="button" class="ccircle-category" data-idea-category="Learning partner">Learning partners</button><button type="button" class="ccircle-category" data-idea-category="Interest community">Interest communities</button>
         </div>
         <div id="circle-idea-grid" class="ccircle-ideas"></div>
+        <p id="circle-idea-status" class="muted" role="status" aria-live="polite"></p>
         <form id="circle-idea-form" class="card ccircle-form ccircle-idea-form" hidden>
           <h3>Create a demo collaboration idea</h3>
           <p class="muted">Saved locally in this browser only. Do not enter confidential or personal information.</p>
