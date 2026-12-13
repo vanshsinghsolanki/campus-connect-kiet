@@ -914,7 +914,8 @@
 
   function renderHeader(page) {
     var user = CC.auth.current();
-    var links = NAV.map(function (n) {
+    var visibleNav = user ? NAV : [NAV[0]];
+    var links = visibleNav.map(function (n) {
       return '<li><a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + n.label + "</a></li>";
     }).join("");
 
@@ -940,7 +941,8 @@
   }
 
   function renderDrawer(page, user) {
-    var links = NAV.map(function (n) {
+    var visibleNav = user ? NAV : [NAV[0]];
+    var links = visibleNav.map(function (n) {
       return '<li><a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + CC.icon(n.icon) + n.label + "</a></li>";
     }).join("");
     var extra = [
@@ -967,10 +969,13 @@
   }
 
   function renderBottomNav(page) {
-    var meItem = { page: "my-profile", href: CC.auth.isLoggedIn() ? "my-profile.html" : "login.html", label: "Me", icon: "user" };
-    var items = page === "campus-circle"
-      ? [NAV[0], NAV[1], NAV[5], NAV[2], NAV[4], meItem]
-      : [NAV[0], NAV[1], NAV[2], NAV[4], meItem];
+    var loggedIn = CC.auth.isLoggedIn();
+    var meItem = { page: "my-profile", href: loggedIn ? "my-profile.html" : "login.html", label: "Me", icon: "user" };
+    var items = !loggedIn
+      ? [NAV[0], meItem]
+      : (page === "campus-circle"
+        ? [NAV[0], NAV[1], NAV[5], NAV[2], NAV[4], meItem]
+        : [NAV[0], NAV[1], NAV[2], NAV[4], meItem]);
     return '<nav class="bottom-nav" aria-label="Quick navigation">' + items.map(function (n) {
       return '<a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + CC.icon(n.icon) + "<span>" + (n.short || n.label) + "</span></a>";
     }).join("") + "</nav>";
@@ -994,12 +999,12 @@
     var input = utils.$("#command-search"), results = utils.$("#command-results");
     if (!palette || !trigger || !input || !results) return;
     var commands = [
-      { title: "Discover people", description: "Find students, seniors and alumni", href: "people.html", icon: "users", keywords: "people students seniors alumni directory network mentors" },
-      { title: "Campus Circle", description: "Find learning and project partners", href: "campus-circle.html", icon: "users", keywords: "circle interests collaborators startup project learning partner" },
-      { title: "Events & hackathons", description: "Browse workshops, competitions and activities", href: "events.html", icon: "calendar", keywords: "events hackathons workshops webinar meetup" },
-      { title: "Career opportunities", description: "Explore internships, jobs and certifications", href: "opportunities.html", icon: "briefcase", keywords: "career internship jobs certification hiring" },
-      { title: "Learning library", description: "Find notes, roadmaps and study resources", href: "resources.html", icon: "book", keywords: "learning notes resources papers courses" },
-      { title: "My profile", description: "View your profile and saved activity", href: "my-profile.html", icon: "user", keywords: "profile account saved settings" },
+      { title: "Discover people", description: "Find students, seniors and alumni", href: "people.html", icon: "users", requiresAuth: true, keywords: "people students seniors alumni directory network mentors" },
+      { title: "Campus Circle", description: "Find learning and project partners", href: "campus-circle.html", icon: "users", requiresAuth: true, keywords: "circle interests collaborators startup project learning partner" },
+      { title: "Events & hackathons", description: "Browse workshops, competitions and activities", href: "events.html", icon: "calendar", requiresAuth: true, keywords: "events hackathons workshops webinar meetup" },
+      { title: "Career opportunities", description: "Explore internships, jobs and certifications", href: "opportunities.html", icon: "briefcase", requiresAuth: true, keywords: "career internship jobs certification hiring" },
+      { title: "Learning library", description: "Find notes, roadmaps and study resources", href: "resources.html", icon: "book", requiresAuth: true, keywords: "learning notes resources papers courses" },
+      { title: "My profile", description: "View your profile and saved activity", href: "my-profile.html", icon: "user", requiresAuth: true, keywords: "profile account saved settings" },
       { title: "Create account", description: "Start a Campus Connect demo profile", href: "register.html", icon: "user-plus", keywords: "signup register join account" },
       { title: "About Campus Connect", description: "Understand the project and its scope", href: "about.html", icon: "info", keywords: "about project vision scope" },
       { title: "Help centre", description: "Read frequently asked questions", href: "faq.html", icon: "message", keywords: "help support faq questions" }
@@ -1007,6 +1012,7 @@
     function draw(query) {
       var q = String(query || "").trim().toLowerCase();
       var filtered = commands.filter(function (item) {
+        if (item.requiresAuth && !CC.auth.isLoggedIn()) return false;
         return !q || (item.title + " " + item.description + " " + item.keywords).toLowerCase().indexOf(q) > -1;
       });
       results.innerHTML = filtered.length ? filtered.map(function (item, i) {
