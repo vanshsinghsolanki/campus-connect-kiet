@@ -1,5 +1,5 @@
 /** People directory: Browse + Search/Filter Profiles */
-CC.page("people", function () {
+CC.page(["people", "campus-hub"], function () {
   "use strict";
   var u = CC.utils, ui = CC.ui, C = CC.components, L = CC.listingUI, esc = u.escapeHtml;
   var meta = CC.api.meta();
