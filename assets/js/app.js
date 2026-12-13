@@ -881,8 +881,7 @@
 
   layout.theme = {
     get: function () {
-      // Phase 1 visual direction: keep the prototype in light mode.
-      return "light";
+      return CC.store.get("theme", "light") === "dark" ? "dark" : "light";
     },
     set: function (t) {
       document.documentElement.setAttribute("data-theme", t);
