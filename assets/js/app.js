@@ -914,7 +914,7 @@
 
   function renderHeader(page) {
     var user = CC.auth.current();
-    var visibleNav = user ? NAV : [NAV[0]];
+    var visibleNav = user ? NAV.slice(1) : [];
     var links = visibleNav.map(function (n) {
       return '<li><a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + n.label + "</a></li>";
     }).join("");
@@ -941,7 +941,7 @@
   }
 
   function renderDrawer(page, user) {
-    var visibleNav = user ? NAV : [NAV[0]];
+    var visibleNav = user ? NAV.slice(1) : [];
     var links = visibleNav.map(function (n) {
       return '<li><a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + CC.icon(n.icon) + n.label + "</a></li>";
     }).join("");

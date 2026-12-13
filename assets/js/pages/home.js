@@ -6,9 +6,15 @@ CC.page("home", function () {
   var featured = u.$("#featured-people");
   var opps = u.$("#home-opps");
   var events = u.$("#home-events");
-  featured.innerHTML = ui.skeletonCards(4);
-  opps.innerHTML = ui.skeletonCards(3);
-  events.innerHTML = ui.skeletonCards(3);
+  var memberSections = CC.auth.isLoggedIn();
+  if (memberSections) {
+    u.$("#home-featured-section").hidden = false;
+    u.$("#home-opportunities-section").hidden = false;
+    u.$("#home-events-section").hidden = false;
+    featured.innerHTML = ui.skeletonCards(4);
+    opps.innerHTML = ui.skeletonCards(3);
+    events.innerHTML = ui.skeletonCards(3);
+  }
 
   // Stats: count up animation
   CC.api.stats().then(function (s) {
@@ -37,32 +43,38 @@ CC.page("home", function () {
         '<div class="badge-row">' + ui.roleBadge(p.role) + tags[i] + "</div></div>";
     }).join("");
 
-    var list = profiles
-      .filter(function (p) { return p.verification === "verified" && p.role !== "student"; })
-      .slice(0, 4);
-    featured.innerHTML = list.map(C.profileCard).join("");
+    if (memberSections) {
+      var list = profiles
+        .filter(function (p) { return p.verification === "verified" && p.role !== "student"; })
+        .slice(0, 4);
+      featured.innerHTML = list.map(C.profileCard).join("");
+    }
   });
 
-  CC.api.opportunities.list().then(function (items) {
-    var open = items
-      .filter(function (o) { return u.daysUntil(o.deadline) >= 0; })
-      .sort(function (a, b) { return a.deadline.localeCompare(b.deadline); })
-      .slice(0, 3);
-    opps.innerHTML = open.length ? open.map(C.opportunityCard).join("") : ui.empty({ icon: "briefcase", title: "No open opportunities right now" });
-  });
+  if (memberSections) {
+    CC.api.opportunities.list().then(function (items) {
+      var open = items
+        .filter(function (o) { return u.daysUntil(o.deadline) >= 0; })
+        .sort(function (a, b) { return a.deadline.localeCompare(b.deadline); })
+        .slice(0, 3);
+      opps.innerHTML = open.length ? open.map(C.opportunityCard).join("") : ui.empty({ icon: "briefcase", title: "No open opportunities right now" });
+    });
 
-  CC.api.events.list().then(function (items) {
-    var upcoming = items
-      .filter(function (e) { return u.daysUntil(e.date) >= 0; })
-      .sort(function (a, b) { return a.date.localeCompare(b.date); })
-      .slice(0, 3);
-    events.innerHTML = upcoming.length ? upcoming.map(C.eventCard).join("") : ui.empty({ icon: "calendar", title: "No upcoming events" });
-  });
+    CC.api.events.list().then(function (items) {
+      var upcoming = items
+        .filter(function (e) { return u.daysUntil(e.date) >= 0; })
+        .sort(function (a, b) { return a.date.localeCompare(b.date); })
+        .slice(0, 3);
+      events.innerHTML = upcoming.length ? upcoming.map(C.eventCard).join("") : ui.empty({ icon: "calendar", title: "No upcoming events" });
+    });
+  }
 
   // Keep connect buttons in sync after a request is sent / withdrawn
-  document.addEventListener("cc:connection", function () {
-    CC.api.profiles.list().then(function (profiles) {
-      featured.innerHTML = profiles.filter(function (p) { return p.verification === "verified" && p.role !== "student"; }).slice(0, 4).map(C.profileCard).join("");
+  if (memberSections) {
+    document.addEventListener("cc:connection", function () {
+      CC.api.profiles.list().then(function (profiles) {
+        featured.innerHTML = profiles.filter(function (p) { return p.verification === "verified" && p.role !== "student"; }).slice(0, 4).map(C.profileCard).join("");
+      });
     });
-  });
+  }
 });
