@@ -109,11 +109,12 @@ The following items are proposed future work and are not implemented in the curr
 
 #### 4.1.1 Functional Requirements
 
-- The system shall provide responsive navigation to Home, People, Opportunities, Resources, Events and Sign Up/Login sections.
-- The system shall allow users to browse a directory of sample student and alumni profiles.
+- The system shall provide responsive navigation to Home, Campus Hub, Campus Messages, Opportunities, Resources, Events and Sign Up/Login sections.
+- The system shall provide a unified Campus Hub for browsing sample student, senior and alumni profiles, with member search, filters, interest-based recommendations and collaboration ideas.
 - The system shall allow profile search by name or keyword.
 - The system shall allow filtering by academic year, department, skills and verification status.
 - The system shall display a detailed profile page for a selected profile.
+- The system shall provide a Campus Messages frontend demonstration with sample conversations and browser-local message history; messages are not delivered to real users.
 - The system shall display sample internships, jobs, hackathons and certifications, filterable by category.
 - The system shall display a resource library filterable by resource type.
 - The system shall display events filterable by event type, with a demonstration registration action.
@@ -163,6 +164,7 @@ The current Phase 1 prototype is a client-side application. The following contex
 | Register (Demo) | Fill and submit the front-end registration form. | Phase 1 |
 | Verify Profile (Demo) | Go through the UI verification workflow and view a demo status. | Phase 1 |
 | Login (Demo) | Access the front-end login form; no real authentication. | Phase 1 |
+| Campus Messages (Demo) | Open a sample conversation and send browser-local demo messages; no live delivery. | Phase 1 |
 | Browse Opportunities | View and filter sample internships, jobs, hackathons and certifications. | Phase 1 |
 | Browse Resources | View and filter sample learning resources. | Phase 1 |
 | Browse Events | View and filter sample events; demo registration action. | Phase 1 |
@@ -172,9 +174,9 @@ The current Phase 1 prototype is a client-side application. The following contex
 
 ### 4.3 System Flow
 
-**People discovery flow**
+**Campus Hub discovery flow**
 
-Home → Explore / Sign Up → Registration → Profile Information → Explore People → Search / Filter → View Profile → Connect Request (Demo)
+Home → Campus Hub → Explore Members → Search / Filter → View Profile → Message (Demo) / Connect Request (Demo)
 
 **Opportunities flow**
 
@@ -212,7 +214,7 @@ Sign Up → Choose Verification Method → Upload / Enter Information → Submit
 The project follows a step-wise front-end development methodology:
 
 1. **Requirement Analysis:** identify target users (students, seniors and alumni) and the core features needed for the Semester 1 front-end prototype.
-2. **UI/UX Design:** prepare wireframes and layout plans for Home, People, Opportunities, Resources, Events, Registration and Verification using Figma.
+2. **UI/UX Design:** prepare wireframes and layout plans for Home, Campus Hub, Campus Messages, Opportunities, Resources, Events, Registration and Verification using Figma.
 3. **Data Architecture:** design sample data structures for profiles, opportunities, resources and events, keeping them independent of display logic.
 4. **HTML Structure:** build semantic HTML pages and sections for the application.
 5. **CSS Styling:** style the pages using CSS3, including CSS Grid and Flexbox, in the shared stylesheet.

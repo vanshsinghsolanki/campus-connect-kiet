@@ -127,12 +127,16 @@ The following features are implemented as **Phase 1 frontend experiences**. Acti
 <th>What the prototype includes</th>
 </tr>
 <tr>
-<td><strong>👥 People directory</strong></td>
-<td>Browse sample student, senior and alumni profiles. Search by keyword and filter by member type, verification status, department, batch and skill. Sorting and URL-synchronised filters are included.</td>
+<td><strong>🏫 Campus Hub</strong></td>
+<td>Explore sample student, senior and alumni profiles through keyword search, member type, verification, department, batch and skill filters. The unified page also includes interest-based recommendations, a local demo profile and collaboration ideas.</td>
 </tr>
 <tr>
 <td><strong>🪪 Member profiles</strong></td>
 <td>Profile details with About, Experience, Skills and Activity tabs, plus demo Connect, Message and Request a Call interactions.</td>
+</tr>
+<tr>
+<td><strong>💬 Campus Messages</strong></td>
+<td>A dedicated inbox and conversation interface with All, Unread and Mentorship filters, profile-to-message navigation and browser-local sample conversations. Messages are not delivered to real students.</td>
 </tr>
 <tr>
 <td><strong>📝 Registration</strong></td>
@@ -409,6 +413,7 @@ You can also open `index.html` directly in a browser. A local HTTP server is rec
 | Demo item | How to try it |
 |---|---|
 | Explore profiles | Open **Campus Hub** and use the search and filters. |
+| Campus Messages | Open **Campus Messages** from the navigation or a sample member profile. Start a sample chat and send a browser-local demo message. |
 | Profile interactions | Open a profile and try Connect, Message or Request a Call. |
 | Registration | Open **Register** and move through the four-step form. |
 | Login | Use the demo account option, or enter an email and a password of at least 8 characters. |
