@@ -1,5 +1,5 @@
 /** Campus Circle — isolated frontend demonstration module. No real student accounts or network actions. */
-CC.page("campus-circle", function () {
+CC.page(["campus-circle", "campus-hub"], function () {
   "use strict";
   var $ = CC.utils.$, esc = CC.utils.escapeHtml, data = window.CC_CIRCLE_DEMO || {profiles:[],ideas:[]};
   var STORAGE = "cc:circle:demo-profile:v1", IDEA_STORAGE = "cc:circle:demo-ideas:v1";
