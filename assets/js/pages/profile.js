@@ -12,7 +12,7 @@ CC.page("people", function () {
       icon: "user",
       title: "Profile not found",
       text: "This profile may have been removed, or the link is incorrect.",
-      action: '<a class="btn btn--primary" href="people.html">Browse people</a>'
+      action: '<a class="btn btn--primary" href="campus-hub.html">Browse Campus Hub</a>'
     }) + "</div>";
   }
 
@@ -40,7 +40,7 @@ CC.page("people", function () {
         root.innerHTML =
           '<section class="profile-hero">' +
             '<div class="profile-cover"><div class="container">' +
-              '<nav class="breadcrumbs breadcrumbs--light" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="people.html">People</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(p.name) + "</span></nav>" +
+              '<nav class="breadcrumbs breadcrumbs--light" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="campus-hub.html">Campus Hub</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(p.name) + "</span></nav>" +
             "</div></div>" +
             '<div class="container">' +
               '<div class="profile-head">' +
