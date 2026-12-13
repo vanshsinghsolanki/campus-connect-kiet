@@ -872,7 +872,8 @@
     { page: "opportunities", href: "opportunities.html", label: "Opportunities", short: "Jobs", icon: "briefcase" },
     { page: "resources", href: "resources.html", label: "Resources", icon: "book" },
     { page: "events", href: "events.html", label: "Events", icon: "calendar" },
-    { page: "campus-circle", href: "campus-circle.html", label: "Campus Circle", icon: "users" }
+    { page: "campus-circle", href: "campus-circle.html", label: "Campus Circle", icon: "users" },
+    { page: "messages", href: "messages.html", label: "Messages", icon: "message" }
   ];
 
   var LOGO = '<img class="brand__mark" src="assets/img/brand/kiet-logo.webp" alt="KIET Deemed to be University" width="144" height="60">';
@@ -974,8 +975,8 @@
     var items = !loggedIn
       ? [NAV[0], meItem]
       : (page === "campus-circle"
-        ? [NAV[0], NAV[1], NAV[5], NAV[2], NAV[4], meItem]
-        : [NAV[0], NAV[1], NAV[2], NAV[4], meItem]);
+        ? [NAV[1], NAV[5], NAV[6], NAV[2], NAV[4], meItem]
+        : [NAV[1], NAV[6], NAV[2], NAV[4], meItem]);
     return '<nav class="bottom-nav" aria-label="Quick navigation">' + items.map(function (n) {
       return '<a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + CC.icon(n.icon) + "<span>" + (n.short || n.label) + "</span></a>";
     }).join("") + "</nav>";
@@ -1001,6 +1002,7 @@
     var commands = [
       { title: "Discover people", description: "Find students, seniors and alumni", href: "people.html", icon: "users", requiresAuth: true, keywords: "people students seniors alumni directory network mentors" },
       { title: "Campus Circle", description: "Find learning and project partners", href: "campus-circle.html", icon: "users", requiresAuth: true, keywords: "circle interests collaborators startup project learning partner" },
+      { title: "Campus Messages", description: "View your campus conversations", href: "messages.html", icon: "message", requiresAuth: true, keywords: "messages chats inbox conversations seniors alumni batchmates" },
       { title: "Events & hackathons", description: "Browse workshops, competitions and activities", href: "events.html", icon: "calendar", requiresAuth: true, keywords: "events hackathons workshops webinar meetup" },
       { title: "Career opportunities", description: "Explore internships, jobs and certifications", href: "opportunities.html", icon: "briefcase", requiresAuth: true, keywords: "career internship jobs certification hiring" },
       { title: "Learning library", description: "Find notes, roadmaps and study resources", href: "resources.html", icon: "book", requiresAuth: true, keywords: "learning notes resources papers courses" },
