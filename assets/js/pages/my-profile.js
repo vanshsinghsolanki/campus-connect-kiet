@@ -98,7 +98,7 @@ CC.page("my-profile", function () {
               "Pending · " + esc(c.reason || "Connect") + " · " + u.timeAgo(c.at),
               '<button type="button" class="btn btn--outline btn--sm" data-action="message" data-id="' + p.id + '" aria-label="Message ' + esc(p.name) + '">' + icon("message") + '</button><button type="button" class="btn btn--ghost btn--sm" data-action="connect" data-id="' + p.id + '">Withdraw</button>');
           }).join("") + "</ul>"
-          : ui.empty({ icon: "user-plus", title: "No connection requests yet", text: "Find seniors and alumni who can guide you.", action: '<a class="btn btn--primary" href="people.html">Explore people</a>' })) +
+          : ui.empty({ icon: "user-plus", title: "No connection requests yet", text: "Find seniors and alumni who can guide you.", action: '<a class="btn btn--primary" href="campus-hub.html">Explore Campus Hub</a>' })) +
           "</div>" +
           '<div class="panel"><h2>Conversations <span class="badge badge--muted">' + threads.length + "</span></h2>" +
           (threads.length ? '<ul class="list-rows">' + threads.map(function (id) {
@@ -165,7 +165,7 @@ CC.page("my-profile", function () {
           "<div><strong>" + (apps.length + regs.length) + "</strong><span>Applied</span></div>" +
         "</div></div>" +
         '<div class="panel"><h2>Quick links</h2><ul class="list-rows">' +
-          '<li>' + icon("users") + '<div><a href="people.html">Find mentors</a></div></li>' +
+          '<li>' + icon("users") + '<div><a href="campus-hub.html">Find mentors in Campus Hub</a></div></li>' +
           '<li>' + icon("briefcase") + '<div><a href="opportunities.html">Browse opportunities</a></div></li>' +
           '<li>' + icon("calendar") + '<div><a href="events.html">Upcoming events</a></div></li>' +
         "</ul></div>" +
