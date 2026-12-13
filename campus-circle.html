@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Campus Circle · Campus Connect</title>
+  <meta name="description" content="Discover like-minded students, learning partners and project collaborators in the Campus Connect demonstration module.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.setAttribute("data-theme","light");</script>
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/components.js" defer></script>
+  <script src="assets/js/campus-circle-data.js" defer></script>
+  <script src="assets/js/pages/campus-circle.js" defer></script>
+</head>
+<body data-page="campus-circle">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+  <main id="main" tabindex="-1">
+    <div class="container ccircle">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Campus Circle</span></nav>
+      <section class="ccircle-hero">
+        <div class="ccircle-hero__copy">
+          <span class="eyebrow">A new space inside Campus Connect</span>
+          <h1>Find your <span class="grad">people.</span><br>Build something together.</h1>
+          <p>Discover classmates with shared interests, find learning partners and explore project ideas before your next big campus milestone.</p>
+          <div class="btn-row"><a class="btn btn--primary" href="#discover">Discover students</a><a class="btn btn--outline" href="#my-circle-profile">Create interest profile</a></div>
+          <p class="ccircle-demo-note"><strong>Demonstration mode:</strong> all student profiles and ideas on this page are fictional sample data, not verified KIET students.</p>
+        </div>
+        <div class="ccircle-hero__art" aria-hidden="true">
+          <div class="ccircle-orbit ccircle-orbit--one"></div><div class="ccircle-orbit ccircle-orbit--two"></div>
+          <div class="ccircle-orbit__center">CC</div><span class="ccircle-float ccircle-float--one">💡 Ideas</span><span class="ccircle-float ccircle-float--two">⌘ Projects</span><span class="ccircle-float ccircle-float--three">✦ Shared goals</span>
+        </div>
+      </section>
+      <section class="ccircle-stats" aria-label="Campus Circle categories">
+        <div><strong>Connect</strong><span>Find people like you</span></div><div><strong>Collaborate</strong><span>Build projects together</span></div><div><strong>Grow</strong><span>Learn side by side</span></div>
+      </section>
+      <section id="discover" class="ccircle-section">
+        <div class="ccircle-section__head"><div><span class="eyebrow">Discover your circle</span><h2>People with shared ambitions</h2><p>Suggestions are based on interests, complementary skills, goals and collaboration preferences.</p></div><span class="badge badge--muted">Sample profiles</span></div>
+        <div class="ccircle-layout">
+          <aside class="ccircle-filters card">
+            <div class="ccircle-filter-head"><h3>Refine discovery</h3><button class="link-btn" type="button" id="circle-clear">Clear</button></div>
+            <label class="field-label" for="circle-search">Search</label><input class="input" id="circle-search" type="search" placeholder="Name, interest or skill">
+            <label class="field-label" for="circle-course">Course</label><select class="input" id="circle-course"><option value="">All courses</option><option>MCA</option><option>B.Tech</option><option>MBA</option><option>BCA</option></select>
+            <label class="field-label" for="circle-batch">Batch</label><select class="input" id="circle-batch"><option value="">All batches</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option></select>
+            <label class="field-label" for="circle-interest">Interest</label><select class="input" id="circle-interest"><option value="">All interests</option></select>
+            <label class="field-label" for="circle-skill">Skill</label><select class="input" id="circle-skill"><option value="">All skills</option></select>
+            <label class="field-label" for="circle-experience">Experience</label><select class="input" id="circle-experience"><option value="">Any level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+            <label class="field-label" for="circle-collab">Looking for</label><select class="input" id="circle-collab"><option value="">Any collaboration</option><option>Project partner</option><option>Learning partner</option><option>Startup partner</option><option>Interest community</option></select>
+          </aside>
+          <div class="ccircle-results">
+            <div class="ccircle-toolbar"><div><strong id="circle-result-count">0 students</strong><span class="muted"> · Demo data</span></div><label class="sr-only" for="circle-sort">Sort students</label><select id="circle-sort" class="input input--compact"><option value="match">Best match</option><option value="name">Name A–Z</option></select></div>
+            <div id="circle-student-grid" class="ccircle-grid" aria-live="polite"><div class="panel">Loading demonstration profiles…</div></div>
+          </div>
+        </div>
+      </section>
+      <section id="my-circle-profile" class="ccircle-section">
+        <div class="ccircle-section__head"><div><span class="eyebrow">Your interests</span><h2>Create your interest profile</h2><p>This local demo profile is saved only in this browser. It is not sent to a server or shown to real students.</p></div><span class="badge badge--warning">Local demo only</span></div>
+        <form id="circle-profile-form" class="card ccircle-form">
+          <div class="ccircle-form__grid">
+            <div><label class="field-label" for="circle-intro">Short introduction</label><textarea class="input" id="circle-intro" rows="3" maxlength="240" placeholder="What are you learning or hoping to build?"></textarea></div>
+            <div><label class="field-label" for="circle-goals">Career aspirations</label><input class="input" id="circle-goals" maxlength="120" placeholder="e.g. Software development, AI/ML"></div>
+            <div><label class="field-label" for="circle-interests">Interests (comma-separated)</label><input class="input" id="circle-interests" maxlength="240" placeholder="Python, AI, robotics, reading"></div>
+            <div><label class="field-label" for="circle-skills">Current skills (comma-separated)</label><input class="input" id="circle-skills" maxlength="240" placeholder="HTML, CSS, JavaScript"></div>
+            <div><label class="field-label" for="circle-learning">Want to learn (comma-separated)</label><input class="input" id="circle-learning" maxlength="240" placeholder="React, Node.js, cloud"></div>
+            <div><label class="field-label" for="circle-level">Experience level</label><select class="input" id="circle-level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+            <div><label class="field-label" for="circle-preferences">Preferred collaboration</label><select class="input" id="circle-preferences"><option>Learning partner</option><option>Project partner</option><option>Startup partner</option><option>Interest community</option></select></div>
+          </div>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">Save demo profile</button><button class="btn btn--outline" type="button" id="circle-profile-reset">Reset</button><span id="circle-profile-status" class="muted" role="status"></span></div>
+        </form>
+      </section>
+      <section id="collaborate" class="ccircle-section">
+        <div class="ccircle-section__head"><div><span class="eyebrow">Make an idea real</span><h2>Startup & project collaboration</h2><p>Explore fictional ideas or add a local demonstration idea of your own.</p></div><button class="btn btn--primary" id="circle-new-idea" type="button">+ Create an idea</button></div>
+        <div class="ccircle-categories">
+          <button type="button" class="ccircle-category is-active" data-idea-category="">All ideas</button><button type="button" class="ccircle-category" data-idea-category="Startup partner">Startup partners</button><button type="button" class="ccircle-category" data-idea-category="Project partner">Project partners</button><button type="button" class="ccircle-category" data-idea-category="Learning partner">Learning partners</button><button type="button" class="ccircle-category" data-idea-category="Interest community">Interest communities</button>
+        </div>
+        <div id="circle-idea-grid" class="ccircle-ideas"></div>
+        <form id="circle-idea-form" class="card ccircle-form ccircle-idea-form" hidden>
+          <h3>Create a demo collaboration idea</h3>
+          <p class="muted">Saved locally in this browser only. Do not enter confidential or personal information.</p>
+          <label class="field-label" for="idea-title">Idea title</label><input class="input" id="idea-title" required maxlength="90" placeholder="e.g. AI-powered study planner">
+          <label class="field-label" for="idea-description">What do you want to build?</label><textarea class="input" id="idea-description" rows="3" required maxlength="500" placeholder="Describe the idea and the kind of help you need."></textarea>
+          <label class="field-label" for="idea-skills">Skills needed (comma-separated)</label><input class="input" id="idea-skills" maxlength="180" placeholder="Python, UI/UX, research">
+          <label class="field-label" for="idea-type">Collaboration type</label><select class="input" id="idea-type"><option>Project partner</option><option>Startup partner</option><option>Learning partner</option><option>Interest community</option></select>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">Save sample idea</button><button class="btn btn--outline" id="circle-cancel-idea" type="button">Cancel</button></div>
+        </form>
+      </section>
+      <div class="ccircle-security" role="note"><strong>Student safety notice</strong><p>Campus Circle is currently a frontend demonstration. Profiles and ideas are sample/local data. Connection requests, messaging, private student details and real applications remain unavailable until secure server-side authentication, email verification and authorization are implemented.</p></div>
+    </div>
+  </main>
+  <div id="app-footer"></div>
+</body>
+</html>
