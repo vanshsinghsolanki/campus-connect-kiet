@@ -871,7 +871,8 @@
     { page: "people", href: "people.html", label: "People", icon: "users" },
     { page: "opportunities", href: "opportunities.html", label: "Opportunities", short: "Jobs", icon: "briefcase" },
     { page: "resources", href: "resources.html", label: "Resources", icon: "book" },
-    { page: "events", href: "events.html", label: "Events", icon: "calendar" }
+    { page: "events", href: "events.html", label: "Events", icon: "calendar" },
+    { page: "campus-circle", href: "campus-circle.html", label: "Campus Circle", icon: "users" }
   ];
 
   var LOGO = '<img class="brand__mark" src="assets/img/brand/kiet-logo.webp" alt="KIET Deemed to be University" width="144" height="60">';
@@ -966,7 +967,10 @@
   }
 
   function renderBottomNav(page) {
-    var items = [NAV[0], NAV[1], NAV[2], NAV[4], { page: "my-profile", href: CC.auth.isLoggedIn() ? "my-profile.html" : "login.html", label: "Me", icon: "user" }];
+    var meItem = { page: "my-profile", href: CC.auth.isLoggedIn() ? "my-profile.html" : "login.html", label: "Me", icon: "user" };
+    var items = page === "campus-circle"
+      ? [NAV[0], NAV[1], NAV[5], NAV[2], NAV[4], meItem]
+      : [NAV[0], NAV[1], NAV[2], NAV[4], meItem];
     return '<nav class="bottom-nav" aria-label="Quick navigation">' + items.map(function (n) {
       return '<a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + CC.icon(n.icon) + "<span>" + (n.short || n.label) + "</span></a>";
     }).join("") + "</nav>";
@@ -991,6 +995,7 @@
     if (!palette || !trigger || !input || !results) return;
     var commands = [
       { title: "Discover people", description: "Find students, seniors and alumni", href: "people.html", icon: "users", keywords: "people students seniors alumni directory network mentors" },
+      { title: "Campus Circle", description: "Find learning and project partners", href: "campus-circle.html", icon: "users", keywords: "circle interests collaborators startup project learning partner" },
       { title: "Events & hackathons", description: "Browse workshops, competitions and activities", href: "events.html", icon: "calendar", keywords: "events hackathons workshops webinar meetup" },
       { title: "Career opportunities", description: "Explore internships, jobs and certifications", href: "opportunities.html", icon: "briefcase", keywords: "career internship jobs certification hiring" },
       { title: "Learning library", description: "Find notes, roadmaps and study resources", href: "resources.html", icon: "book", keywords: "learning notes resources papers courses" },
@@ -1055,7 +1060,7 @@
           "<p>An independent student-built community concept for KIET students to connect, collaborate and grow.</p>" +
           '<div class="footer__social"><a class="icon-btn" href="#" aria-label="LinkedIn (demo link)">' + CC.icon("linkedin") + '</a><a class="icon-btn" href="#" aria-label="GitHub (demo link)">' + CC.icon("github") + '</a><a class="icon-btn" href="contact.html" aria-label="Email us">' + CC.icon("mail") + "</a></div>" +
         "</div>" +
-        col("Explore", [["people.html", "People"], ["opportunities.html", "Opportunities"], ["resources.html", "Resources"], ["events.html", "Events"]]) +
+        col("Explore", [["people.html", "People"], ["campus-circle.html", "Campus Circle"], ["opportunities.html", "Opportunities"], ["resources.html", "Resources"], ["events.html", "Events"]]) +
         col("Account", [["register.html", "Create account"], ["login.html", "Log in"], ["verify.html", "Verify profile"], ["my-profile.html", "My profile"]]) +
         col("Company", [["about.html", "About"], ["contact.html", "Contact"], ["faq.html", "FAQ"], ["coming-soon.html", "Roadmap"]]) +
         col("Legal", [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"]]) +
