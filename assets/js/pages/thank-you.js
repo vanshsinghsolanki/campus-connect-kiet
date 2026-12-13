@@ -14,7 +14,7 @@ CC.page("thank-you", function () {
     register: {
       title: "Welcome aboard" + (name ? ", " + name : "") + "! 🎉",
       text: "Your Campus Connect profile has been created. Next step: verify your profile to earn a trusted badge.",
-      actions: [["verify.html", "Verify my profile", "primary"], ["people.html", "Explore people", "outline"], ["my-profile.html", "View my profile", "ghost"]],
+      actions: [["verify.html", "Verify my profile", "primary"], ["campus-hub.html", "Explore Campus Hub", "outline"], ["my-profile.html", "View my profile", "ghost"]],
       steps: ["Verify with your college email or ID card", "Complete your profile (bio, skills, links)", "Connect with seniors & alumni"]
     },
     application: {

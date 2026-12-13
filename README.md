@@ -37,8 +37,7 @@ Master of Computer Applications (MCA) · KIET Deemed to be University · 2026
 |---|---|
 | **Project** | Campus Connect |
 | **Project type** | Individual academic project |
-| **Creator** | Vikas jain |
-| **Roll number** | 2628MCA0311 |
+| **Creator** | Vansh Singh Solanki |
 | **Programme** | Master of Computer Applications (MCA) |
 | **Institution** | KIET Deemed to be University |
 | **Course** | Front End Web Development |
@@ -305,7 +304,8 @@ The following is a simplified view of the repository's current structure.
 ```text
 campus-connect-kiet/
 ├── index.html
-├── people.html
+├── campus-hub.html
+├── messages.html
 ├── profile.html
 ├── my-profile.html
 ├── opportunities.html
@@ -408,7 +408,7 @@ You can also open `index.html` directly in a browser. A local HTTP server is rec
 
 | Demo item | How to try it |
 |---|---|
-| Explore profiles | Open **People** and use the search and filters. |
+| Explore profiles | Open **Campus Hub** and use the search and filters. |
 | Profile interactions | Open a profile and try Connect, Message or Request a Call. |
 | Registration | Open **Register** and move through the four-step form. |
 | Login | Use the demo account option, or enter an email and a password of at least 8 characters. |
@@ -470,8 +470,7 @@ Campus Connect is an independent academic project created for learning and demon
 
 | Detail | Information |
 |---|---|
-| Project creator | **Vikas Jain** |
-| Roll number | **2628MCA0311** |
+| Project creator | **Vansh Singh Solanki** |
 | Programme | Master of Computer Applications (MCA) |
 | Institution | KIET Deemed to be University |
 | Course | Front End Web Development |

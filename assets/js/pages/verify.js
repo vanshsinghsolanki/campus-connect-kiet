@@ -290,8 +290,8 @@ CC.page("verify", function () {
       (!verified && !rejected ? '<div class="notice notice--warning mt-3">' + icon("info") + "<span><strong>Demo controls:</strong> admin review is a Phase 2 feature. Use these buttons to preview each outcome.</span></div>" +
         '<div class="btn-row mt-2"><button type="button" class="btn btn--primary" data-sim="verified">' + icon("check") + 'Simulate approval</button><button type="button" class="btn btn--outline" data-sim="rejected">Simulate rejection</button></div>' : "") +
       '<hr><div class="btn-row">' +
-        (verified ? '<a class="btn btn--primary" href="' + (user ? "my-profile.html" : "register.html") + '">' + (user ? "Go to my profile" : "Create your account") + '</a><a class="btn btn--outline" href="people.html">Explore people</a>'
-          : '<a class="btn btn--outline" href="people.html">Explore people meanwhile</a>') +
+        (verified ? '<a class="btn btn--primary" href="' + (user ? "my-profile.html" : "register.html") + '">' + (user ? "Go to my profile" : "Create your account") + '</a><a class="btn btn--outline" href="campus-hub.html">Explore Campus Hub</a>'
+          : '<a class="btn btn--outline" href="campus-hub.html">Explore Campus Hub meanwhile</a>') +
         '<button type="button" class="btn btn--ghost" data-restart>Start over</button>' +
       "</div>";
 
