@@ -1,6 +1,7 @@
 "use strict";
 
 const express = require("express");
+const { ApiError } = require("../http");
 
 const PAGE_DEFAULT = 1;
 const LIMIT_DEFAULT = 20;
@@ -10,19 +11,13 @@ const PUBLIC_FIELDS = [
   "id", "photo", "name", "role", "department", "batch", "verification",
   "headline", "company", "location", "bio", "skills", "openTo",
   "experience", "achievements", "links", "connections", "callAvailable"
-].join(" ");
-
-function apiError(status, code, message) {
-  const error = new Error(message);
-  error.status = status;
-  error.code = code;
-  return error;
-}
+];
 
 function oneString(query, key) {
   const value = query[key];
   if (value === undefined) return "";
-  if (typeof value !== "string") throw apiError(400, "INVALID_QUERY", key + " must appear once.");
+  if (typeof value !== "string") throw new ApiError(400, "INVALID_QUERY", key + " must appear once.");
+  if (value.includes("\0")) throw new ApiError(400, "INVALID_QUERY", key + " contains invalid characters.");
   return value.trim();
 }
 
@@ -32,7 +27,7 @@ function escapeRegex(value) {
 
 function parseListQuery(query) {
   Object.keys(query).forEach(function (key) {
-    if (!ALLOWED_QUERY_KEYS.has(key)) throw apiError(400, "INVALID_QUERY", "Unknown query parameter: " + key + ".");
+    if (!ALLOWED_QUERY_KEYS.has(key)) throw new ApiError(400, "INVALID_QUERY", "Unknown query parameter.");
   });
 
   const q = oneString(query, "q");
@@ -44,26 +39,26 @@ function parseListQuery(query) {
   const pageText = oneString(query, "page");
   const limitText = oneString(query, "limit");
 
-  if (q.length > 120) throw apiError(400, "INVALID_QUERY", "q must be 120 characters or fewer.");
-  if (department && !/^[A-Z0-9_-]{2,12}$/.test(department)) throw apiError(400, "INVALID_QUERY", "department has an invalid format.");
-  if (role && !["student", "senior", "alumni"].includes(role)) throw apiError(400, "INVALID_QUERY", "role is invalid.");
-  if (verification && !["verified", "pending", "unverified"].includes(verification)) throw apiError(400, "INVALID_QUERY", "verification is invalid.");
-  if (skill.length > 50) throw apiError(400, "INVALID_QUERY", "skill must be 50 characters or fewer.");
+  if (q.length > 120) throw new ApiError(400, "INVALID_QUERY", "q must be 120 characters or fewer.");
+  if (department && !/^[A-Z0-9_-]{2,12}$/.test(department)) throw new ApiError(400, "INVALID_QUERY", "department has an invalid format.");
+  if (role && !["student", "senior", "alumni"].includes(role)) throw new ApiError(400, "INVALID_QUERY", "role is invalid.");
+  if (verification && !["verified", "pending", "unverified"].includes(verification)) throw new ApiError(400, "INVALID_QUERY", "verification is invalid.");
+  if (skill.length > 50) throw new ApiError(400, "INVALID_QUERY", "skill must be 50 characters or fewer.");
 
   let batch;
   if (batchText) {
     if (!/^\d{4}$/.test(batchText) || Number(batchText) < 1900 || Number(batchText) > 2100) {
-      throw apiError(400, "INVALID_QUERY", "batch must be a year between 1900 and 2100.");
+      throw new ApiError(400, "INVALID_QUERY", "batch must be a year between 1900 and 2100.");
     }
     batch = Number(batchText);
   }
 
   function parsePositiveInt(value, fallback, maximum, name) {
     if (!value) return fallback;
-    if (!/^\d+$/.test(value)) throw apiError(400, "INVALID_QUERY", name + " must be a positive integer.");
+    if (!/^\d+$/.test(value)) throw new ApiError(400, "INVALID_QUERY", name + " must be a positive integer.");
     const number = Number(value);
     if (!Number.isSafeInteger(number) || number < 1 || number > maximum) {
-      throw apiError(400, "INVALID_QUERY", name + " is outside the allowed range.");
+      throw new ApiError(400, "INVALID_QUERY", name + " is outside the allowed range.");
     }
     return number;
   }
@@ -95,7 +90,7 @@ function toPublicProfile(profile) {
   if (!profile) return null;
   const value = typeof profile.toObject === "function" ? profile.toObject() : profile;
   const output = {};
-  PUBLIC_FIELDS.split(" ").forEach(function (key) {
+  PUBLIC_FIELDS.forEach(function (key) {
     if (value[key] !== undefined) output[key] = value[key];
   });
   return output;
@@ -130,13 +125,13 @@ function createProfilesRouter(ProfileModel) {
 
   router.get("/:id", async function (req, res) {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(req.params.id)) {
-      throw apiError(400, "INVALID_ID", "Profile id has an invalid format.");
+      throw new ApiError(400, "INVALID_ID", "Profile id has an invalid format.");
     }
 
     const profile = await ProfileModel.findOne({ id: req.params.id })
       .select(PUBLIC_FIELDS)
       .lean();
-    if (!profile) throw apiError(404, "PROFILE_NOT_FOUND", "Profile not found.");
+    if (!profile) throw new ApiError(404, "PROFILE_NOT_FOUND", "Profile not found.");
     res.json({ data: toPublicProfile(profile) });
   });
 

@@ -1,74 +1,57 @@
 "use strict";
 
-const crypto = require("node:crypto");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const Profile = require("./models/profile");
 const { createProfilesRouter } = require("./routes/profiles");
+const { ApiError, handleError, requestLog } = require("./http");
 
-function createApp(options) {
-  const settings = options || {};
-  const ProfileModel = settings.ProfileModel || Profile;
-  const isDatabaseReady = settings.isDatabaseReady || function () { return false; };
-  const allowedOrigins = settings.allowedOrigins || [];
-
+function createApp({
+  ProfileModel = Profile,
+  isDatabaseReady = () => false,
+  allowedOrigins = [],
+  rateLimitPerMinute = 100,
+  log = console.log
+} = {}) {
   const app = express();
   app.disable("x-powered-by");
-  app.use(function (_req, res, next) {
-    res.setHeader("X-Request-ID", crypto.randomUUID());
-    next();
-  });
+  app.use(requestLog(log));
   app.use(helmet());
   app.use(cors({
-    origin: function (origin, callback) {
+    origin(origin, callback) {
       if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-      return callback(new Error("Origin not allowed."));
+      callback(new ApiError(403, "ORIGIN_NOT_ALLOWED", "Origin not allowed."));
     },
-    methods: ["GET", "OPTIONS"],
-    allowedHeaders: ["Content-Type"]
+    methods: ["GET", "HEAD", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+    exposedHeaders: ["X-Request-ID", "Retry-After"]
+  }));
+
+  function requireDatabase(_req, _res, next) {
+    if (!isDatabaseReady()) return next(new ApiError(503, "NOT_READY", "Database is unavailable."));
+    next();
+  }
+
+  // A client exhausting its search budget must not make a healthy instance fail a probe.
+  app.get("/api/v1/health/live", (_req, res) => res.json({ status: "ok" }));
+  app.get("/api/v1/health/ready", requireDatabase, (_req, res) => res.json({ status: "ready" }));
+
+  app.use("/api", rateLimit({
+    windowMs: 60000,
+    limit: rateLimitPerMinute,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler(_req, _res, next) {
+      next(new ApiError(429, "RATE_LIMITED", "Too many requests. Try again later."));
+    }
   }));
   app.use(express.json({ limit: "16kb", strict: true }));
-  app.use("/api", rateLimit({
-    windowMs: 60 * 1000,
-    limit: 100,
-    standardHeaders: true,
-    legacyHeaders: false
-  }));
+  app.use("/api/v1/profiles", requireDatabase, createProfilesRouter(ProfileModel));
 
-  app.get("/api/v1/health/live", function (_req, res) {
-    res.json({ status: "ok" });
-  });
-
-  app.get("/api/v1/health/ready", function (_req, res) {
-    if (!isDatabaseReady()) {
-      return res.status(503).json({ error: { code: "NOT_READY", message: "Database is unavailable." } });
-    }
-    return res.json({ status: "ready" });
-  });
-
-  app.use("/api/v1/profiles", createProfilesRouter(ProfileModel));
-
-  app.use(function (_req, res) {
-    res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found." } });
-  });
-
-  app.use(function (error, _req, res, _next) {
-    if (res.headersSent) return;
-    const status = Number.isInteger(error.status) ? error.status : (error.message === "Origin not allowed." ? 403 : 500);
-    const code = error.code || (status === 403 ? "ORIGIN_NOT_ALLOWED" : status === 500 ? "INTERNAL_ERROR" : "REQUEST_ERROR");
-    const message = status === 500 ? "An unexpected server error occurred." : error.message;
-    if (status === 500) console.error("API request failed:", error.name || "Error");
-    return res.status(status).json({
-      error: {
-        code: code,
-        message: message,
-        requestId: res.getHeader("X-Request-ID")
-      }
-    });
-  });
-
+  app.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "Route not found.")));
+  app.use(handleError);
   return app;
 }
 
