@@ -9,37 +9,29 @@ function makeProfileModel() {
     { id: "p001", name: "Aarav Sharma", role: "alumni", department: "CSE", batch: 2021, verification: "verified", headline: "Backend engineer", company: "Example", skills: ["Java"], email: "private@example.com" },
     { id: "p002", name: "Priya Nair", role: "senior", department: "CSE", batch: 2027, verification: "verified", headline: "ML student", company: "", skills: ["Python"] }
   ];
-  return {
-    countDocuments: async function (filter) {
-      return profiles.filter(function (profile) {
-        if (filter.department && profile.department !== filter.department) return false;
-        if (filter.role && profile.role !== filter.role) return false;
-        if (filter.$or && !filter.$or.some(function (clause) {
-          const key = Object.keys(clause)[0];
-          return clause[key].test(String(profile[key] || profile.skills.join(" ")));
-        })) return false;
-        return true;
-      }).length;
-    },
-    find: function (filter) {
-      const matches = profiles.filter(function (profile) {
-        if (filter.department && profile.department !== filter.department) return false;
-        if (filter.role && profile.role !== filter.role) return false;
-        if (filter.batch && profile.batch !== filter.batch) return false;
-        if (filter.skills && !profile.skills.includes(filter.skills)) return false;
-        if (filter.$or && !filter.$or.some(function (clause) {
-          const key = Object.keys(clause)[0];
-          const value = key === "skills" ? profile.skills.join(" ") : profile[key];
-          return clause[key].test(String(value || ""));
-        })) return false;
-        return true;
+  function matches(filter) {
+    return profiles.filter(profile => {
+      if (filter.department && profile.department !== filter.department) return false;
+      if (filter.role && profile.role !== filter.role) return false;
+      if (filter.verification && profile.verification !== filter.verification) return false;
+      if (filter.batch && profile.batch !== filter.batch) return false;
+      if (filter.skills && !profile.skills.includes(filter.skills)) return false;
+      return !filter.$or || filter.$or.some(clause => {
+        const [key, pattern] = Object.entries(clause)[0];
+        return pattern.test(String(profile[key] || ""));
       });
+    });
+  }
+  return {
+    countDocuments: async filter => matches(filter).length,
+    find: function (filter) {
+      const rows = matches(filter);
       const query = {
         select: function () { return this; },
         sort: function () { return this; },
         skip: function (count) { this.offset = count; return this; },
         limit: function (count) { this.pageSize = count; return this; },
-        lean: async function () { return matches.slice(this.offset || 0, (this.offset || 0) + (this.pageSize || matches.length)); }
+        lean: async function () { return rows.slice(this.offset || 0, (this.offset || 0) + (this.pageSize || rows.length)); }
       };
       return query;
     },
@@ -55,6 +47,7 @@ function makeProfileModel() {
 
 const app = createApp({
   ProfileModel: makeProfileModel(),
+  log: () => {},
   allowedOrigins: ["https://campus.example"],
   isDatabaseReady: function () { return true; }
 });
@@ -120,4 +113,27 @@ test("cross-origin access is limited to configured origins", async function () {
   assert.equal(allowed.headers.get("access-control-allow-origin"), "https://campus.example");
   const denied = await get("/api/v1/health/live", { headers: { Origin: "https://other.example" } });
   assert.equal(denied.status, 403);
+});
+
+test("batch, verification and skill filters agree with the total count", async () => {
+  const res = await get("/api/v1/profiles?batch=2027&skill=Python&verification=verified");
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.data.map(row => row.id), ["p002"]);
+  assert.equal(body.pagination.total, 1);
+});
+
+test("profile queries reject repeated, malformed and out-of-bounds inputs", async () => {
+  for (const query of [
+    "q=one&q=two", "role=admin", "department=x", "verification=unknown", "batch=2101",
+    "limit=51", "page=100001", "skill=" + "s".repeat(51), "q=" + "x".repeat(121),
+    "q=%00", "unknown=value"
+  ]) {
+    const res = await get("/api/v1/profiles?" + query);
+    assert.equal(res.status, 400, query);
+    assert.equal((await res.json()).error.code, "INVALID_QUERY");
+  }
+  const invalid = await get("/api/v1/profiles/invalid.id");
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).error.code, "INVALID_ID");
 });

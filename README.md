@@ -42,11 +42,11 @@ Master of Computer Applications (MCA) · KIET Deemed to be University · 2026
 | **Institution** | KIET Deemed to be University |
 | **Course** | Front End Web Development |
 | **Course code** | 26CA205PCB |
-| **Current phase** | Phase 1 frontend + Phase 2 profile API foundation |
+| **Current phase** | Frontend prototype and separate read-only profile API |
 | **Primary technologies** | HTML5, CSS3, Vanilla JavaScript |
 | **Hosting target** | GitHub Pages |
 
-> **Project status:** The existing site remains a Phase 1 frontend prototype using sample data and browser-local demo state. A Phase 2 read-only profile API foundation now lives in `server/`; it requires a separately configured MongoDB instance and Node-capable hosting. Authentication and profile write operations are not implemented.
+> **Project status:** The static site uses sample data and browser-local demo state. A separate Express API serves profile data from MongoDB. The site does not call it yet. Authentication and profile writes remain future work.
 
 ---
 
@@ -64,13 +64,14 @@ Master of Computer Applications (MCA) · KIET Deemed to be University · 2026
 
 ## 📄 Project documents
 
-The individual academic synopsis, project presentation and Phase 2 API setup guide are available below.
+Start with the frontend instructions below or follow the API guide to run the separate Node service.
 
 | Document | Description | Link |
 |---|---|---|
 | **Project synopsis** | Individual submission version, revised from the earlier synopsis while preserving the project scope and technical details. | [Read synopsis](docs/Campus-Connect-Individual-Synopsis.md) |
 | **Project presentation** | Campus Connect project slide deck (.pptx). | [View / download presentation](presentation/Campus-Connect-Presentation.pptx) |
 | **Backend API** | Setup, endpoints, environment and safety notes for the read-only profile API. | [Open API guide](server/README.md) |
+| **Backend roadmap** | Repository audit, current demo state and delivery order. | [Read roadmap](docs/BACKEND_ROADMAP.md) |
 
 ## 🎯 Overview
 
@@ -282,16 +283,16 @@ flowchart TB
 
 ## 🧰 Technology stack
 
-| Area | Phase 1 — implemented | Phase 2 — planned |
+| Area | Current implementation | Future work |
 |---|---|---|
 | Frontend | HTML5, CSS3, Vanilla JavaScript | React may be evaluated |
 | Styling & design | Custom CSS design system | Component-based UI system |
 | Typography | Plus Jakarta Sans via Google Fonts | To be decided |
 | Icons | Inline SVG icons | To be decided |
-| Data | JavaScript sample data | MongoDB or Firebase Firestore |
-| Backend | Read-only profile API foundation | Node.js, Express 5, MongoDB via Mongoose |
-| Authentication | Browser-only demo flow | Firebase Authentication |
-| File storage | Local browser interaction only | Firebase Storage |
+| Data | Static browser fixtures and a separate MongoDB directory | Connect the UI to paginated reads |
+| Backend | Node.js, Express 5 and Mongoose | Protected account and profile operations |
+| Authentication | Browser-only demo flow | Server-verified identity and sessions |
+| File storage | Local browser interaction only | Private authorized uploads |
 | Version control | Git and GitHub | Git and GitHub |
 | Hosting | GitHub Pages deployment target | Vercel, Render or Railway may be evaluated |
 
@@ -374,7 +375,7 @@ No package installation or build process is required for the current static fron
 ### Prerequisites
 
 - Git
-- Python 3 (for the optional local HTTP server), or the VS Code Live Server extension
+- Python 3 for the optional local HTTP server
 - A modern browser such as Chrome, Edge or Firefox
 
 ### 1. Clone the repository
@@ -386,10 +387,12 @@ cd campus-connect-kiet
 
 ### 2. Run a local server
 
-Recommended:
+Serve only the public frontend files, especially if you have created a local `server/.env`. From the repository root on macOS or Linux, run the following commands. Repeat the copy step after editing frontend files.
 
 ```bash
-python3 -m http.server 5500
+frontend_dir="$(mktemp -d)"
+cp -R *.html assets site.webmanifest robots.txt "$frontend_dir/"
+python3 -m http.server 5500 --bind 127.0.0.1 --directory "$frontend_dir"
 ```
 
 ### 3. Open the application
@@ -397,7 +400,7 @@ python3 -m http.server 5500
 Visit:
 
 ```text
-http://localhost:5500
+http://127.0.0.1:5500
 ```
 
 You can also open `index.html` directly in a browser. A local HTTP server is recommended for a more consistent development experience.
@@ -423,7 +426,7 @@ You can also open `index.html` directly in a browser. A local HTTP server is rec
 
 ## 🗺️ Roadmap
 
-The next phase is planned as a move from a static prototype to a connected application.
+The [backend roadmap](docs/BACKEND_ROADMAP.md) breaks the second stage of the project into smaller phases.
 
 ```mermaid
 flowchart LR
@@ -433,10 +436,10 @@ flowchart LR
     D --> E["Notifications<br/>& admin tools"]
 ```
 
-### Phase 2 — planned enhancements
+### Backend progress
 
-- [ ] Design and implement a Node.js + Express REST API.
-- [ ] Connect a persistent database using MongoDB or Firebase Firestore.
+- [x] Implement a versioned Express API for public profile reads and health probes.
+- [x] Connect MongoDB and test the sample seed, directory queries and public responses.
 - [ ] Add real authentication and protected user sessions.
 - [ ] Implement secure profile and document storage.
 - [ ] Persist connection requests and user activity.
@@ -444,9 +447,10 @@ flowchart LR
 - [ ] Add an admin dashboard for verification and content moderation.
 - [ ] Allow authorised users to publish opportunities and resources.
 - [ ] Evaluate a React-based frontend as the application grows.
-- [ ] Add automated testing, deployment checks and production security controls.
+- [x] Run API tests with an isolated MongoDB service in GitHub Actions.
+- [ ] Add deployment checks and production security controls.
 
-*Roadmap items are proposed future work; they are not part of the current Phase 1 implementation.*
+*Unchecked work is planned. The static frontend and API run independently.*
 
 ---
 
@@ -512,7 +516,7 @@ git push origin main
 - **Design reference:** [Figma Help Center](https://help.figma.com/).
 - **Version control:** [Git documentation](https://git-scm.com/doc).
 - **Hosting reference:** [GitHub Pages documentation](https://docs.github.com/en/pages).
-- **Future backend reference:** [Firebase documentation](https://firebase.google.com/docs).
+- **Backend references** include [Express](https://expressjs.com/) and [Mongoose](https://mongoosejs.com/docs/).
 
 ---
 

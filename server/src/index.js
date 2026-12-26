@@ -1,39 +1,56 @@
 "use strict";
 
 const path = require("node:path");
-require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
+const { once } = require("node:events");
+require("dotenv").config({ path: path.resolve(__dirname, "../.env"), quiet: true });
 
 const mongoose = require("mongoose");
-const { loadConfig } = require("./config");
+const { ConfigError, loadConfig } = require("./config");
+const { connectDatabase } = require("./database");
 const { createApp } = require("./app");
 
 async function start() {
   const config = loadConfig();
-  await mongoose.connect(config.mongodbUri, { autoIndex: config.environment !== "production" });
+  await connectDatabase(config);
+
+  let draining = false;
   const app = createApp({
     allowedOrigins: config.allowedOrigins,
-    isDatabaseReady: function () { return mongoose.connection.readyState === 1; }
+    rateLimitPerMinute: config.rateLimitPerMinute,
+    isDatabaseReady: () => !draining && mongoose.connection.readyState === 1
   });
-  const server = app.listen(config.port, function () {
-    console.log("Campus Connect API listening on port " + config.port);
-  });
+  const host = config.environment === "production" ? "0.0.0.0" : "127.0.0.1";
+  const server = app.listen(config.port, host);
+  await once(server, "listening");
+  console.log("Campus Connect API listening on port " + config.port);
 
-  let shuttingDown = false;
-  async function shutdown(signal) {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    console.log("Received " + signal + "; shutting down.");
-    server.close(async function () {
-      await mongoose.disconnect();
-      process.exit(0);
+  function shutdown() {
+    if (draining) return;
+    draining = true;
+    const deadline = setTimeout(() => {
+      console.error("Shutdown timed out.");
+      process.exit(1);
+    }, 10000);
+    deadline.unref();
+    server.close(async error => {
+      try {
+        await mongoose.disconnect();
+        if (error) throw error;
+        clearTimeout(deadline);
+      } catch {
+        console.error("Could not close the API cleanly.");
+        process.exitCode = 1;
+      }
     });
-    setTimeout(function () { process.exit(1); }, 10000).unref();
   }
-  process.on("SIGINT", function () { shutdown("SIGINT"); });
-  process.on("SIGTERM", function () { shutdown("SIGTERM"); });
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }
 
-start().catch(function (error) {
-  console.error("Campus Connect API could not start:", error.name || "Error");
+start().catch(async error => {
+  const reason = error instanceof ConfigError ? error.message :
+    error.code === "EADDRINUSE" ? "PORT is already in use." : "Check MongoDB connectivity and server configuration.";
+  console.error("Campus Connect API could not start:", reason);
   process.exitCode = 1;
+  await mongoose.disconnect().catch(() => {});
 });

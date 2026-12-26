@@ -1,0 +1,15 @@
+"use strict";
+
+const mongoose = require("mongoose");
+
+function connectDatabase(config) {
+  mongoose.set("maxTimeMS", 5000);
+  return mongoose.connect(config.mongodbUri, {
+    autoIndex: config.environment !== "production",
+    autoCreate: false,
+    bufferCommands: false,
+    serverSelectionTimeoutMS: 5000
+  });
+}
+
+module.exports = { connectDatabase };

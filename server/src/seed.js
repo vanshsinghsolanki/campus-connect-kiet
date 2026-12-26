@@ -3,14 +3,16 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
+require("dotenv").config({ path: path.resolve(__dirname, "../.env"), quiet: true });
 
 const mongoose = require("mongoose");
-const { loadConfig } = require("./config");
+const { ConfigError, loadConfig } = require("./config");
+const { connectDatabase } = require("./database");
 const Profile = require("./models/profile");
 
 async function seed() {
   const config = loadConfig();
+  if (config.environment === "production") throw new ConfigError("Sample seeding is disabled in production.");
   const dataPath = path.resolve(__dirname, "../../assets/js/data.js");
   const sandbox = { window: {} };
   vm.runInNewContext(fs.readFileSync(dataPath, "utf8"), sandbox, {
@@ -20,7 +22,10 @@ async function seed() {
   const profiles = sandbox.window.CC_DATA && sandbox.window.CC_DATA.profiles;
   if (!Array.isArray(profiles)) throw new Error("Sample profile data could not be loaded.");
 
-  await mongoose.connect(config.mongodbUri);
+  // Validate the full fixture before touching the database. Bulk updates skip document validation.
+  for (const profile of profiles) await new Profile(profile).validate();
+  await connectDatabase(config);
+  await Profile.init();
   const operations = profiles.map(function (profile) {
     return {
       updateOne: {
@@ -36,7 +41,7 @@ async function seed() {
 }
 
 seed().catch(async function (error) {
-  console.error("Profile seed failed:", error.name || "Error");
+  console.error("Profile seed failed:", error instanceof ConfigError ? error.message : "Check sample data and MongoDB connectivity.");
   await mongoose.disconnect().catch(function () {});
   process.exitCode = 1;
 });
