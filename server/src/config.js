@@ -24,7 +24,7 @@ function loadConfig(env = process.env) {
 
   const allowedOrigins = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
   for (const origin of allowedOrigins) {
-    if (!URL.canParse(origin) || !/^https?:\/\//.test(origin) || new URL(origin).origin !== origin) {
+    if (origin.includes("*") || !URL.canParse(origin) || !/^https?:\/\//.test(origin) || new URL(origin).origin !== origin) {
       throw new ConfigError("ALLOWED_ORIGINS requires exact HTTP(S) origins without paths or credentials.");
     }
     if (environment === "production" && !origin.startsWith("https://")) {

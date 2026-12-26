@@ -23,7 +23,11 @@ test("real MongoDB seed, indexes, directory filters and detail privacy", {
   assert.match(target, /^mongodb:\/\/127\.0\.0\.1:\d{1,5}\/campus_connect_test$/);
   const dbName = "campus_connect_test_" + randomUUID();
   const uri = target.replace(/campus_connect_test$/, dbName);
-  const env = { NODE_ENV: "test", MONGODB_URI: uri };
+  // Override every setting that the seed subprocess could otherwise inherit from server/.env.
+  const env = {
+    NODE_ENV: "test", MONGODB_URI: uri, ALLOWED_ORIGINS: "",
+    PORT: "4000", RATE_LIMIT_PER_MINUTE: "100"
+  };
   const seed = mode => promisify(execFile)(process.execPath, [resolve(__dirname, "../src/seed.js")], {
     env: { ...env, NODE_ENV: mode }, timeout: 12000
   });

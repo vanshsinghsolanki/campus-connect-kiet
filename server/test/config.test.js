@@ -32,6 +32,7 @@ test("bad settings fail before any connection and never echo the URI", () => {
     { MONGODB_URI: "" }, { MONGODB_URI: "mongodb://private-value@localhost/" },
     { MONGODB_URI: "http://localhost/db" }, { ALLOWED_ORIGINS: "*" },
     { ALLOWED_ORIGINS: "https://campus.example/path" }, { ALLOWED_ORIGINS: "null" },
+    { ALLOWED_ORIGINS: "https://*.example" },
     { ALLOWED_ORIGINS: "https://private-value@campus.example" },
     { NODE_ENV: "production", ALLOWED_ORIGINS: "http://campus.example" }
   ]) {
