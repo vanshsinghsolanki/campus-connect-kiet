@@ -30,20 +30,20 @@
       </header>
       <section class="messages-shell" aria-label="Campus messages">
         <aside class="messages-inbox" aria-label="Conversation inbox">
-          <div class="messages-inbox__top"><div><h2>Messages</h2><span id="messages-total">0 conversations</span></div><button class="icon-btn" id="messages-new" type="button" aria-label="Start a conversation" title="Start a conversation">＋</button></div>
+          <div class="messages-inbox__top"><div><h2>Messages</h2><span id="messages-total">0 conversations</span></div><button class="icon-btn" id="messages-new" type="button" aria-label="Open a sample conversation" title="Open a sample conversation">＋</button></div>
           <label class="messages-search"><span class="sr-only">Search conversations</span><span aria-hidden="true">⌕</span><input id="messages-search" type="search" placeholder="Search messages"></label>
-          <div class="messages-tabs" role="tablist" aria-label="Conversation filters">
-            <button type="button" class="is-active" data-filter="all" role="tab" aria-selected="true">All</button>
-            <button type="button" data-filter="unread" role="tab" aria-selected="false">Unread</button>
-            <button type="button" data-filter="mentorship" role="tab" aria-selected="false">Mentorship</button>
+          <div class="messages-tabs" role="group" aria-label="Filter conversations">
+            <button type="button" class="is-active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="unread" aria-pressed="false">Unread</button>
+            <button type="button" data-filter="mentorship" aria-pressed="false">Mentorship</button>
           </div>
           <div id="messages-list" class="messages-list" aria-live="polite"></div>
           <p class="messages-inbox__note">Sample conversations are fictional and stored only in this browser.</p>
         </aside>
         <section class="messages-chat" aria-label="Selected conversation">
-          <div id="messages-empty" class="messages-empty"><div class="messages-empty__icon">✉</div><h2>Your campus conversations, all in one place</h2><p>Select a conversation to continue, or start a new demo chat.</p><button type="button" class="btn btn--primary" id="messages-empty-new">Start a conversation</button></div>
+          <div id="messages-empty" class="messages-empty"><div class="messages-empty__icon">✉</div><h2>Your campus conversations, all in one place</h2><p>Select a conversation to continue, or start a new demo chat.</p><button type="button" class="btn btn--primary" id="messages-empty-new">Open sample chat</button></div>
           <div id="messages-active" class="messages-active" hidden>
-            <header class="messages-chat__header"><button type="button" class="messages-back" id="messages-back" aria-label="Back to conversations">←</button><div id="messages-person-avatar" class="messages-avatar"></div><div class="messages-chat__identity"><strong id="messages-person-name"></strong><span id="messages-person-meta"></span></div><button type="button" class="icon-btn messages-more" aria-label="More conversation options" title="Demo options">•••</button></header>
+            <header class="messages-chat__header"><button type="button" class="messages-back" id="messages-back" aria-label="Back to conversations">←</button><div id="messages-person-avatar" class="messages-avatar"></div><div class="messages-chat__identity"><strong id="messages-person-name"></strong><span id="messages-person-meta"></span></div></header>
             <div class="messages-demo-warning">Demo mode · Messages are not delivered to real students.</div>
             <div id="messages-thread" class="messages-thread" aria-live="polite"></div>
             <form id="messages-compose" class="messages-compose"><label class="sr-only" for="messages-input">Write a message</label><textarea id="messages-input" rows="1" maxlength="1000" placeholder="Write a message..." required></textarea><button class="btn btn--primary" type="submit" aria-label="Send message">Send <span aria-hidden="true">➤</span></button></form>

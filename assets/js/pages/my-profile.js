@@ -32,7 +32,17 @@ CC.page("my-profile", function () {
     var comp = completion(me);
     var conns = CC.activity.connections();
     var connIds = Object.keys(conns);
+    var profileConversations = [];
+    try {
+      var storedConversations = JSON.parse(localStorage.getItem("cc:messages:frontend-demo:v1") || "[]");
+      if (Array.isArray(storedConversations)) profileConversations = storedConversations.filter(function (c) {
+        return c && typeof c.profileId === "string" && Array.isArray(c.messages);
+      });
+    } catch (e) {}
     var threads = Object.keys(CC.store.get("messages", {}));
+    profileConversations.forEach(function (c) {
+      if (threads.indexOf(c.profileId) === -1) threads.push(c.profileId);
+    });
     var saved = {
       opportunities: CC.activity.saved("opportunities").map(api.opportunities.peek).filter(Boolean),
       resources: CC.activity.saved("resources").map(api.resources.peek).filter(Boolean),
@@ -103,7 +113,9 @@ CC.page("my-profile", function () {
           '<div class="panel"><h2>Conversations <span class="badge badge--muted">' + threads.length + "</span></h2>" +
           (threads.length ? '<ul class="list-rows">' + threads.map(function (id) {
             var p = api.profiles.peek(id); if (!p) return "";
-            var msgs = CC.activity.messages(id); var last = msgs[msgs.length - 1];
+            var conversation = profileConversations.filter(function (c) { return c.profileId === id; })[0];
+            var msgs = conversation && conversation.messages.length ? conversation.messages : CC.activity.messages(id);
+            var last = msgs[msgs.length - 1];
             return row(ui.avatar(p, "md"), esc(p.name), esc(last ? (last.from === "me" ? "You: " : "") + last.text : ""),
               '<button type="button" class="btn btn--outline btn--sm" data-action="message" data-id="' + p.id + '">Open</button>');
           }).join("") + "</ul>" : '<p class="muted">No messages yet. Open any profile and tap <strong>Message</strong>.</p>') +
