@@ -38,7 +38,7 @@ function createMessenger(mentor, showDirectory) {
     byId("send").disabled = sending || (!selected && !input.value.trim());
     byId("attach").textContent = selected ? "Remove file" : "Attach file";
     byId("attachment-info").textContent = selected ? selected.name + " · " + size(selected.size) :
-      byId("attach").hidden ? "File sharing is currently off." : "JPEG, PNG, MP4 or PDF up to 8 MiB · Text files up to 256 KiB";
+      byId("attach").hidden ? "File sharing is currently off." : file.dataset.hint || "JPEG, PNG, MP4 or PDF up to 8 MiB · Text files up to 256 KiB";
   }
 
   function size(bytes) {

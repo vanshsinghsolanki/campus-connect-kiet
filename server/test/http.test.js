@@ -87,7 +87,8 @@ test("unexpected failures log a matching request ID without query, profile ID or
 
 test("portal never serves the environment, server files or the demo sign-in paths", async t => {
   const call = await serve(t, { isDatabaseReady: () => true });
-  for (const path of ["/.env", "/src/index.js", "/test-support/college.js", "/assets/js/data.js"]) {
+  for (const path of ["/.env", "/src/index.js", "/test-support/college.js", "/test-support/local.js",
+    "/test-support/preview.js", "/sample.txt", "/assets/js/data.js"]) {
     assert.equal((await call("/../.." + path)).status, 404);
   }
   const shell = await call("/../../register.html");

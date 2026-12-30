@@ -368,38 +368,26 @@ campus-connect-kiet/
 
 No package installation or build process is required for the current static frontend.
 
-### Prerequisites
+### Run both parts from this checkout
 
-- Git
-- Python 3 for the optional local HTTP server
-- A modern browser such as Chrome, Edge or Firefox
+Use Node.js 24, npm and an internet connection for the first download. From the repository root, start the local student portal in a terminal.
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/vanshsinghsolanki/campus-connect-kiet.git
-cd campus-connect-kiet
+```sh
+cd server
+npm ci --include=dev
+npm run local
 ```
 
-### 2. Run a local server
+Open [the practice portal](http://127.0.0.1:4000) in a normal window as **Asha Demo** and a private window as **Karan Demo**. Search for each other, choose **Message** and try the supplied sample file. The practice database is temporary. No Google, Atlas or college credentials are needed. For phone access or a manual staff approval exercise, see the [local guide](server/README.md#local-practice).
 
-Serve only the public frontend files, especially if you have created a local `server/.env`. From the repository root on macOS or Linux, run the following commands. Repeat the copy step after editing frontend files.
+To explore the original website as well, run these commands from the repository root in a second terminal.
 
-```bash
-frontend_dir="$(mktemp -d)"
-cp -R *.html assets site.webmanifest robots.txt "$frontend_dir/"
-python3 -m http.server 5500 --bind 127.0.0.1 --directory "$frontend_dir"
+```sh
+cd server
+npm run preview
 ```
 
-### 3. Open the application
-
-Visit:
-
-```text
-http://127.0.0.1:5500
-```
-
-You can also open `index.html` directly in a browser. A local HTTP server is recommended for a more consistent development experience.
+Open [the static website](http://127.0.0.1:5500). Its demo login, opportunities, events and resources are independent of the database-backed practice portal. Do not serve the entire checkout as a website.
 
 ---
 

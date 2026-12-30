@@ -12,7 +12,9 @@
     "dev": "node --watch src/index.js",
     "setup-db": "node src/setup.js",
     "seed": "node src/seed.js",
-    "test": "node --test"
+    "test": "node --test",
+    "local": "node test-support/local.js",
+    "preview": "node test-support/preview.js"
   },
   "dependencies": {
     "cors": "2.8.5",
@@ -22,5 +24,8 @@
     "helmet": "^8.3.0",
     "mongoose": "^9.12.2",
     "openid-client": "6.9.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "12.1.0"
   }
 }
