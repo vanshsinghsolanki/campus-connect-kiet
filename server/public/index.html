@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Campus Connect · KIET</title>
+  <link rel="stylesheet" href="/portal.css">
+  <script src="/portal.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="/" class="brand"><span class="mark" aria-hidden="true">CC</span> Campus Connect</a>
+      <button id="logout" class="quiet" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to use the college sign-in service.</noscript>
+    <p role="alert" id="error" hidden></p>
+    <p id="loading" role="status">Checking your access…</p>
+    <section id="login" class="welcome" hidden>
+      <div>
+        <p class="eyebrow">KIET · Student portal</p>
+        <h1>Find your campus community.</h1>
+        <p class="lead">Meet fellow students, discover shared skills and find project teammates.</p>
+        <form action="/auth/start" method="post">
+          <button id="signin" disabled>College sign-in</button>
+        </form>
+        <p id="setup" hidden>College sign-in is awaiting configuration. Access is closed.</p>
+      </div>
+      <aside class="panel">
+        <h2>How to join</h2>
+        <ol>
+          <li><strong>Use your college account</strong><br>Choose your KIET-issued <strong>@kiet.edu</strong> Google account. We never ask for your password or ID card.</li>
+          <li><strong>Wait for an enrollment check</strong><br>Staff review your account name and college email against the current roster.</li>
+          <li><strong>Choose what to share</strong><br>Your listing stays hidden until you publish it. Your email stays private.</li>
+        </ol>
+      </aside>
+    </section>
+    <section id="waiting" class="panel narrow" hidden>
+      <p class="eyebrow">Student access</p>
+      <h1 id="status"></h1>
+      <p id="explain"></p>
+      <a href="/">Check status</a>
+    </section>
+    <section id="student" hidden>
+      <p class="eyebrow">Campus Hub</p>
+      <h1>Explore members</h1>
+      <p id="greeting"></p>
+      <details class="panel">
+        <summary id="visibility">My directory listing</summary>
+        <form id="profile">
+          <p>Other approved students will see your name, course, graduation year, headline and skills. Keep phone numbers and private details out of your profile.</p>
+          <p>Your course and graduation year come from your verified KIET address.</p>
+          <label>Headline <input name="headline" required maxlength="120" placeholder="Looking for a web project team"></label>
+          <label>Skills, separated by commas <input name="skills" maxlength="420" placeholder="Java, Python, CSS"></label>
+          <div class="actions"><button>Publish to students</button><button id="hide" type="button" class="quiet" hidden>Hide my listing</button></div>
+        </form>
+      </details>
+      <form id="search" class="bar">
+        <input name="q" type="search" aria-label="Search members" maxlength="120" placeholder="Search by name, department or skill">
+        <button>Search</button>
+      </form>
+    </section>
+    <section id="review" hidden>
+      <p class="eyebrow">College administration</p>
+      <h1>Student verification</h1>
+      <p>Match the college account to the current enrollment roster. Each approval lasts 120 days. Every decision signs the student out.</p>
+      <label>Review queue
+        <select id="queue">
+          <option value="pending">Pending approval</option>
+          <option value="approved">Approved and expired</option>
+          <option value="suspended">Suspended</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </label>
+    </section>
+    <section id="listing" hidden>
+      <p id="count" role="status"></p>
+      <div id="cards"></div>
+      <div class="actions" id="pages"><button class="quiet" id="previous">Previous</button><button class="quiet" id="next">Next</button></div>
+    </section>
+  </main>
+  <footer class="wrap">KIET · Campus Connect &nbsp; / &nbsp; Sign out before leaving a shared device.</footer>
+</body>
+</html>

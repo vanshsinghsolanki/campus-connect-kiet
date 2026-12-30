@@ -1,5 +1,7 @@
 "use strict";
 
+const { identitySettings } = require("./auth/settings");
+
 class ConfigError extends Error {}
 
 function integer(value, name, fallback, max) {
@@ -32,7 +34,10 @@ function loadConfig(env = process.env) {
     }
   }
 
+  const identity = identitySettings(env, environment === "production", ConfigError);
+  if (identity && !allowedOrigins.includes(identity.origin)) allowedOrigins.push(identity.origin);
   return Object.freeze({
+    identity,
     environment,
     port: integer(env.PORT, "PORT", 4000, 65535),
     rateLimitPerMinute: integer(env.RATE_LIMIT_PER_MINUTE, "RATE_LIMIT_PER_MINUTE", 100, 100000),

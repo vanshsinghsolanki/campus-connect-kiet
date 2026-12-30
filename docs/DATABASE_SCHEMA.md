@@ -1,26 +1,11 @@
-# MongoDB schema
+# Data model
 
-## Current collection
+| Collection | Contains | Indexes |
+| --- | --- | --- |
+| memberships | Private Google subject as _id, verified email and name, random profileId, status, approval expiry, revision and staff decisions | Unique profileId, status and most recent update |
+| sessions | Cookie digest as _id, expiry and kind. A login attempt has state, nonce and PKCE verifier. A signed-in session has subject and, for students, revision. | TTL on expiresAt with zero grace period |
+| profiles | Directory ID, opt-in flag, name, role, course, graduation year, verification label, headline and skills. Legacy sample fields remain private. | Unique id, compound role/department/batch, verification, skills |
 
-Mongoose maps `Profile` to `profiles`. See [the schema](../server/src/models/profile.js) for validators and [the router](../server/src/routes/profiles.js) for the public projection. Phase 1 changes no collection shape and requires no data migration.
+Each collection also has MongoDB's primary key index. The directory joins profiles.id to memberships.profileId. It requires explicit publication and unexpired approval before projecting an allowlist. A legacy sample or an unlinked profile cannot appear. No email or Google subject appears in the directory.
 
-| Fields | Meaning and constraints |
-| --- | --- |
-| `id`, `name`, `headline` | Required. Immutable, unique public ID up to 40 characters. Name up to 100 and headline up to 180. |
-| `role`, `department`, `batch`, `verification` | Required directory labels and year. A profile role does not grant account permissions. |
-| `photo`, `company`, `location`, `bio` | Optional text. Photo is a path or URL string. Bio is limited to 2000 characters. |
-| `skills`, `openTo`, `achievements` | Arrays of strings with per-item limits of 50, 60 and 160 respectively. Bound array lengths before allowing public writes. |
-| `experience`, `links` | Experience entries contain title, org and period. Links provide GitHub and LinkedIn fields. |
-| `connections`, `callAvailable` | Sample count and availability flag. No underlying relationship or call service. |
-| `email`, `_id`, `createdAt`, `updatedAt` | Internal fields omitted from both public endpoints. Email also defaults to excluded in the model. |
-
-Indexes include MongoDB's primary key, unique `id`, compound `{role: 1, department: 1, batch: -1}`, `verification` and multikey `skills`. Confirm these explicitly in production because automatic index creation is disabled. Measure real query plans before adding indexes. Literal substring searches and deep offset pages may scan many documents.
-
-## Later phases
-
-- Use a separate account ID for authorization and a unique account-to-profile link. Store sessions with expiry and revocation. Never promote a sample ID into an authenticated identity.
-- Enforce one relationship per canonical account pair. Use participant indexes for conversations and a stable conversation/time/ID cursor for messages.
-- Keep opportunities, resources, events, collaboration ideas, bookmarks and registrations separate from profiles. Index publication state and enforce per-user uniqueness for saves and registrations.
-- Restrict reports and audit records to authorized staff. Decide retention before collecting live data.
-
-These are design notes. Only the profile model exists today.
+Membership status starts pending. Staff can approve or reject pending requests, suspend approved students, reinstate suspended or rejected students after checking the roster and renew expired approvals. Every decision increments the revision. Expired is computed from validUntil. Sessions expire independently. See [index setup](DEPLOYMENT_GUIDE.md) and [retention limitations](SECURITY.md).

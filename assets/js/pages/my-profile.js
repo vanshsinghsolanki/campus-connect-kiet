@@ -15,8 +15,7 @@ CC.page("my-profile", function () {
       { ok: !!(me.bio && me.bio.length > 20), label: "Write a short bio" },
       { ok: (me.skills || []).length >= 3, label: "Add at least 3 skills" },
       { ok: (me.openTo || []).length > 0, label: "Choose what you're open to" },
-      { ok: !!(me.links && (me.links.linkedin || me.links.github)), label: "Add LinkedIn or GitHub" },
-      { ok: me.verification === "verified", label: "Verify your profile", href: "verify.html" }
+      { ok: !!(me.links && (me.links.linkedin || me.links.github)), label: "Add LinkedIn or GitHub" }
     ];
     var done = checks.filter(function (c) { return c.ok; }).length;
     return { pct: Math.round((done / checks.length) * 100), checks: checks };
@@ -67,7 +66,7 @@ CC.page("my-profile", function () {
           "</div>" +
           '<div class="profile-actions">' +
             '<button type="button" class="btn btn--primary" id="edit-profile">' + icon("edit") + "Edit profile</button>" +
-            (me.verification !== "verified" ? '<a class="btn btn--outline" href="verify.html">' + icon("shield") + (me.verification === "pending" ? "Check status" : "Get verified") + "</a>" : "") +
+            (me.verification !== "verified" ? '<a class="btn btn--outline" href="verify.html">' + icon("shield") + "College access" + "</a>" : "") +
           "</div>" +
         "</div></div>" +
       "</section>" +
@@ -260,7 +259,7 @@ CC.page("my-profile", function () {
       ui.confirm({ title: "Delete account?", message: "Your demo profile and all activity will be removed from this browser. This cannot be undone.", confirmText: "Delete", danger: true })
         .then(function (ok) {
           if (!ok) return;
-          ["user", "session", "verification", "connections", "messages", "saved", "applications", "eventRegs", "calls", "registerDraft"].forEach(CC.store.remove);
+          ["previewUser", "previewSession", "user", "session", "verification", "connections", "messages", "saved", "applications", "eventRegs", "calls", "registerDraft"].forEach(CC.store.remove);
           CC.store.set("flash", { message: "Your demo account has been deleted.", type: "info" });
           window.location.href = "index.html";
         });
@@ -275,7 +274,7 @@ CC.page("my-profile", function () {
 
     ui.modal.open({
       title: "Edit profile",
-      subtitle: "Changes are saved in this browser (demo).",
+      subtitle: "Use fictional details only. This preview saves changes in this browser.",
       size: "lg",
       body:
         '<form id="edit-form" class="form" novalidate>' +

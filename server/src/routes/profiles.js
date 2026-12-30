@@ -7,11 +7,7 @@ const PAGE_DEFAULT = 1;
 const LIMIT_DEFAULT = 20;
 const LIMIT_MAX = 50;
 const ALLOWED_QUERY_KEYS = new Set(["q", "department", "role", "verification", "batch", "skill", "page", "limit"]);
-const PUBLIC_FIELDS = [
-  "id", "photo", "name", "role", "department", "batch", "verification",
-  "headline", "company", "location", "bio", "skills", "openTo",
-  "experience", "achievements", "links", "connections", "callAvailable"
-];
+const PUBLIC_FIELDS = ["id", "name", "role", "department", "batch", "verification", "headline", "skills"];
 
 function oneString(query, key) {
   const value = query[key];
@@ -76,9 +72,7 @@ function parseListQuery(query) {
     filter.$or = [
       { name: pattern },
       { headline: pattern },
-      { company: pattern },
       { department: pattern },
-      { bio: pattern },
       { skills: pattern }
     ];
   }
@@ -96,41 +90,46 @@ function toPublicProfile(profile) {
   return output;
 }
 
+// The lookup also hides old listings immediately when eligibility is withdrawn or expires.
+function visibleProfiles(filter) {
+  return [
+    { $match: { ...filter, published: true } },
+    { $lookup: {
+      from: "memberships", localField: "id", foreignField: "profileId", as: "owner",
+      pipeline: [
+        { $match: { status: "approved", validUntil: { $gt: new Date() } } },
+        { $project: { _id: 0, profileId: 1 } }
+      ]
+    } },
+    { $match: { "owner.0": { $exists: true } } },
+    { $project: { _id: 0, ...Object.fromEntries(PUBLIC_FIELDS.map(key => [key, 1])) } }
+  ];
+}
+
 function createProfilesRouter(ProfileModel) {
   const router = express.Router();
 
-  router.get("/", async function (req, res) {
-    const parsed = parseListQuery(req.query);
-    const offset = (parsed.page - 1) * parsed.limit;
-    const result = await Promise.all([
-      ProfileModel.countDocuments(parsed.filter),
-      ProfileModel.find(parsed.filter)
-        .select(PUBLIC_FIELDS)
-        .sort({ name: 1, id: 1 })
-        .skip(offset)
-        .limit(parsed.limit)
-        .lean()
+  router.get("/", async (req, res) => {
+    const { filter, page, limit } = parseListQuery(req.query);
+    const [result] = await ProfileModel.aggregate([
+      ...visibleProfiles(filter),
+      { $facet: {
+        rows: [{ $sort: { name: 1, id: 1 } }, { $skip: (page - 1) * limit }, { $limit: limit }],
+        count: [{ $count: "total" }]
+      } }
     ]);
-
+    const total = result.count[0]?.total || 0;
     res.json({
-      data: result[1].map(toPublicProfile),
-      pagination: {
-        page: parsed.page,
-        limit: parsed.limit,
-        total: result[0],
-        totalPages: Math.ceil(result[0] / parsed.limit)
-      }
+      data: result.rows.map(toPublicProfile),
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
     });
   });
 
-  router.get("/:id", async function (req, res) {
+  router.get("/:id", async (req, res) => {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(req.params.id)) {
       throw new ApiError(400, "INVALID_ID", "Profile id has an invalid format.");
     }
-
-    const profile = await ProfileModel.findOne({ id: req.params.id })
-      .select(PUBLIC_FIELDS)
-      .lean();
+    const [profile] = await ProfileModel.aggregate(visibleProfiles({ id: req.params.id }));
     if (!profile) throw new ApiError(404, "PROFILE_NOT_FOUND", "Profile not found.");
     res.json({ data: toPublicProfile(profile) });
   });

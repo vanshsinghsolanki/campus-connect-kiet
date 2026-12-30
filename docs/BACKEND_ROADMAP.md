@@ -1,5 +1,7 @@
 # Campus Connect backend roadmap
 
+> Historical planning document. The [current portal](../server/README.md) uses Google Workspace, Express sessions and college approval. Follow the [deployment guide](DEPLOYMENT_GUIDE.md) for current setup.
+
 ## Phase 0 audit
 
 Baseline [main at 5878994](https://github.com/vanshsinghsolanki/campus-connect-kiet/commit/5878994dd79168bce735a75c0c32bee0b0796f3b). This roadmap numbers backend work from zero. Earlier project material calls the entire backend effort “Phase 2”.

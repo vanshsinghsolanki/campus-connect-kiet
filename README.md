@@ -42,11 +42,12 @@ Master of Computer Applications (MCA) · KIET Deemed to be University · 2026
 | **Institution** | KIET Deemed to be University |
 | **Course** | Front End Web Development |
 | **Course code** | 26CA205PCB |
-| **Current phase** | Frontend prototype and separate read-only profile API |
-| **Primary technologies** | HTML5, CSS3, Vanilla JavaScript |
-| **Hosting target** | GitHub Pages |
+| **Current phase** | Public preview and separate college portal for testing |
+| **Primary technologies** | HTML5, CSS3, Vanilla JavaScript, Node.js and MongoDB |
+| **Hosting target** | GitHub Pages for the preview, Node for the college portal |
 
-> **Project status:** The static site uses sample data and browser-local demo state. A separate Express API serves profile data from MongoDB. The site does not call it yet. Authentication and profile writes remain future work.
+> **Start here for student access.** The [college portal](server/README.md) requires a verified KIET Google account and staff approval. It needs [KIET configuration and hosting](docs/DEPLOYMENT_GUIDE.md) before launch. GitHub Pages hosts a separate fictional preview. Never put student records in this public repository.
+
 
 ---
 
@@ -70,7 +71,7 @@ Start with the frontend instructions below or follow the API guide to run the se
 |---|---|---|
 | **Project synopsis** | Individual submission version, revised from the earlier synopsis while preserving the project scope and technical details. | [Read synopsis](docs/Campus-Connect-Individual-Synopsis.md) |
 | **Project presentation** | Campus Connect project slide deck (.pptx). | [View / download presentation](presentation/Campus-Connect-Presentation.pptx) |
-| **Backend API** | Setup, endpoints, environment and safety notes for the read-only profile API. | [Open API guide](server/README.md) |
+| **Backend API** | Local setup, sign-in, staff review, tests and a file map. | [Open API guide](server/README.md) |
 | **Backend roadmap** | Repository audit, current demo state and delivery order. | [Read roadmap](docs/BACKEND_ROADMAP.md) |
 
 ## 🎯 Overview
@@ -136,16 +137,8 @@ The following features are implemented as **Phase 1 frontend experiences**. Acti
 <td>Profile details with About, Experience, Skills and Activity tabs, plus demo Connect, Message and Request a Call interactions.</td>
 </tr>
 <tr>
-<td><strong>📝 Registration</strong></td>
-<td>A four-step registration wizard covering account details, profile information, preferences and review. Includes form validation, photo selection, password-strength feedback and draft autosave.</td>
-</tr>
-<tr>
-<td><strong>🔐 Verification demo</strong></td>
-<td>College-email OTP and document-upload interface with a verification status tracker. No real identity verification service is connected.</td>
-</tr>
-<tr>
-<td><strong>🔑 Login demo</strong></td>
-<td>Login form validation, show/hide password and return navigation. Authentication is simulated in the browser.</td>
+<td><strong>Public preview</strong></td>
+<td>Try a fictional student profile without submitting an email address, password or ID document. Preview badges are illustrative.</td>
 </tr>
 <tr>
 <td><strong>💼 Opportunities</strong></td>
@@ -289,9 +282,9 @@ flowchart TB
 | Styling & design | Custom CSS design system | Component-based UI system |
 | Typography | Plus Jakarta Sans via Google Fonts | To be decided |
 | Icons | Inline SVG icons | To be decided |
-| Data | Static browser fixtures and a separate MongoDB directory | Connect the UI to paginated reads |
-| Backend | Node.js, Express 5 and Mongoose | Protected account and profile operations |
-| Authentication | Browser-only demo flow | Server-verified identity and sessions |
+| Data | Static browser fixtures and a separate MongoDB directory | Review performance before rollout |
+| Backend | Node.js, Express 5 and Mongoose | College deployment |
+| Authentication | KIET Google sign-in and staff approval in the portal | Test live institutional sign-in |
 | File storage | Local browser interaction only | Private authorized uploads |
 | Version control | Git and GitHub | Git and GitHub |
 | Hosting | GitHub Pages deployment target | Vercel, Render or Railway may be evaluated |
@@ -339,14 +332,17 @@ campus-connect-kiet/
 │   │       ├── opportunities.js
 │   │       ├── resources.js
 │   │       ├── events.js
-│   │       ├── register.js
-│   │       ├── verify.js
 │   │       └── login.js
 │   └── img/
 │       ├── favicon.svg
 │       ├── brand/
 │       └── avatars/
 │
+├── server/
+│   ├── public/        Portal screens
+│   ├── src/           Authentication, routes and database models
+│   ├── test/          Automated tests
+│   └── README.md      Setup and file map
 ├── docs/
 │   └── screenshots/
 │       ├── home.jpg
@@ -413,10 +409,8 @@ You can also open `index.html` directly in a browser. A local HTTP server is rec
 |---|---|
 | Explore profiles | Open **Campus Hub** and use the search and filters. |
 | Profile interactions | Open a profile and try Connect, Message or Request a Call. |
-| Registration | Open **Register** and move through the four-step form. |
-| Login | Use the demo account option, or enter an email and a password of at least 8 characters. |
-| Verification | The sample college-email OTP is `246810`. |
-| Opportunities | Open an opportunity and try the save or Apply interaction. |
+| Public preview | Choose **Open demo** and **Open sample profile**. |
+| College access | Read the verification guide. The public demo cannot enroll students. |
 | Events | Open an event and try Register or Add to Calendar. |
 | Reset local demo activity | Open My Profile → Settings → **Reset demo activity**. |
 
@@ -438,13 +432,13 @@ flowchart LR
 
 ### Backend progress
 
-- [x] Implement a versioned Express API for public profile reads and health probes.
-- [x] Connect MongoDB and test the sample seed, directory queries and public responses.
-- [ ] Add real authentication and protected user sessions.
-- [ ] Implement secure profile and document storage.
+- [x] Protect directory reads and profile edits with server-side sessions.
+- [x] Add KIET Google sign-in and staff approval, suspension and renewal.
+- [x] Test the directory and admission rules with local MongoDB and a simulated provider.
+- [ ] Verify live college sign-in in an approved test environment.
 - [ ] Persist connection requests and user activity.
 - [ ] Build real-time messaging and notifications.
-- [ ] Add an admin dashboard for verification and content moderation.
+- [ ] Extend the staff dashboard to content moderation.
 - [ ] Allow authorised users to publish opportunities and resources.
 - [ ] Evaluate a React-based frontend as the application grows.
 - [x] Run API tests with an isolated MongoDB service in GitHub Actions.
@@ -458,10 +452,8 @@ flowchart LR
 
 Transparency matters: the current build is a frontend prototype intended to demonstrate the product concept and user experience.
 
-- **Backend foundation only:** `server/` contains a read-only profile API; the API is not deployed, and the static GitHub Pages site still uses sample data. Opportunities, resources and events remain frontend demo data.
-- **No production database:** profiles, opportunities, resources and events are sample data stored in `assets/js/data.js`.
-- **No real authentication:** login and registration are UI demonstrations, not secure account creation or sign-in.
-- **No live verification:** OTP and document-upload screens do not connect to an identity-verification provider.
+- **College portal** requires a KIET-managed client, staff reviewer IDs, an isolated database and HTTPS hosting. It supports enrollment review and an opt-in directory. See [security limits](docs/SECURITY.md).
+- **Public demo** uses fictional data in `assets/js/data.js`. Anyone with the URL can view these samples.
 - **No server-side messaging:** connect, message, call-request, apply and event-registration actions are demo interactions.
 - **Browser-local state:** demo activity is stored in `localStorage` and is limited to the current browser environment.
 - **Sample content:** profile names, biographies, images and listings are demonstration content, not a live institutional directory.

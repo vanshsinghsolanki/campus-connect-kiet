@@ -2,7 +2,7 @@
   "name": "campus-connect-api",
   "version": "0.1.0",
   "private": true,
-  "description": "Phase 2 API foundation for Campus Connect",
+  "description": "Campus Connect college portal and directory API",
   "main": "src/index.js",
   "engines": {
     "node": ">=20.19"
@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
+    "setup-db": "node src/setup.js",
     "seed": "node src/seed.js",
     "test": "node --test"
   },
@@ -19,6 +20,7 @@
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
-    "mongoose": "^9.12.2"
+    "mongoose": "^9.12.2",
+    "openid-client": "6.9.1"
   }
 }

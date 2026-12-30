@@ -1,16 +1,22 @@
 "use strict";
 
+const path = require("node:path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const Profile = require("./models/profile");
 const { createProfilesRouter } = require("./routes/profiles");
+const myProfile = require("./routes/my-profile");
+const { reviewRoutes } = require("./routes/reviews");
+const { accessRoutes, showSession } = require("./routes/access");
+const { sessions, requireReviewer, requireStudent } = require("./auth/sessions");
 const { ApiError, handleError, requestLog } = require("./http");
 
 function createApp({
-  ProfileModel = Profile,
   isDatabaseReady = () => false,
+  identity = null,
+  client = null,
   allowedOrigins = [],
   rateLimitPerMinute = 100,
   log = console.log
@@ -18,7 +24,20 @@ function createApp({
   const app = express();
   app.disable("x-powered-by");
   app.use(requestLog(log));
-  app.use(helmet());
+  app.use(helmet({
+    referrerPolicy: { policy: "same-origin" },
+    contentSecurityPolicy: { directives: {
+      "default-src": ["'self'"], "script-src": ["'self'"], "style-src": ["'self'"],
+      "frame-ancestors": ["'none'"], "base-uri": ["'none'"],
+      "form-action": ["'self'", "https://accounts.google.com"],
+      "upgrade-insecure-requests": identity?.origin.startsWith("https://") ? [] : null
+    } }
+  }));
+  app.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    next();
+  });
   app.use(cors({
     origin(origin, callback) {
       if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
@@ -34,22 +53,45 @@ function createApp({
     next();
   }
 
-  // A client exhausting its search budget must not make a healthy instance fail a probe.
   app.get("/api/v1/health/live", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/v1/health/ready", requireDatabase, (_req, res) => res.json({ status: "ready" }));
-
-  app.use("/api", rateLimit({
-    windowMs: 60000,
-    limit: rateLimitPerMinute,
-    standardHeaders: true,
-    legacyHeaders: false,
+  app.use(["/api", "/auth"], rateLimit({
+    windowMs: 60000, limit: rateLimitPerMinute,
+    standardHeaders: true, legacyHeaders: false,
     handler(_req, _res, next) {
       next(new ApiError(429, "RATE_LIMITED", "Too many requests. Try again later."));
     }
   }));
   app.use(express.json({ limit: "16kb", strict: true }));
-  app.use("/api/v1/profiles", requireDatabase, createProfilesRouter(ProfileModel));
 
+  // Serve only the portal shell. Never mount the repository, demo scripts, .env or test fixtures.
+  app.use(express.static(path.resolve(__dirname, "../public"), { cacheControl: false, redirect: false }));
+  app.get(["/login.html", "/register.html", "/verify.html", "/campus-hub.html", "/my-profile.html",
+    "/messages.html", "/profile.html", "/opportunities.html", "/events.html", "/resources.html"],
+  (_req, res) => res.redirect(303, "/"));
+  app.get("/api/v1/provider", (_req, res) => res.json({ provider: identity ? "google" : null }));
+
+  app.use(["/auth", "/api/v1"], requireDatabase);
+  app.use("/api/v1", (req, _res, next) => {
+    if (!["GET", "HEAD"].includes(req.method) &&
+        (!identity || req.get("origin") !== identity.origin || !req.is("application/json") ||
+         req.get("X-Campus-Request") !== "1")) {
+      throw new ApiError(403, "INVALID_REQUEST", "Use the college portal to submit changes.");
+    }
+    next();
+  });
+  if (identity && client) {
+    const auth = sessions(identity);
+    app.use(accessRoutes(identity, client, auth));
+    app.use("/api/v1", auth.authenticate);
+    app.get("/api/v1/session", showSession);
+    app.use("/api/v1/reviews", requireReviewer, reviewRoutes());
+    app.use("/api/v1/me/profile", requireStudent, myProfile);
+    app.use("/api/v1/profiles", requireStudent, createProfilesRouter(Profile));
+  } else {
+    app.use(["/auth", "/api/v1/profiles", "/api/v1/session", "/api/v1/reviews", "/api/v1/me"],
+      () => { throw new ApiError(503, "SIGN_IN_DISABLED", "College sign-in has not been configured."); });
+  }
   app.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "Route not found.")));
   app.use(handleError);
   return app;

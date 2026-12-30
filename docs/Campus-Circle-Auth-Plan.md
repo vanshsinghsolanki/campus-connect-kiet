@@ -1,5 +1,7 @@
 # Campus Circle — Authentication and Email Verification Plan
 
+> Historical planning document. The [current portal](../server/README.md) uses Google Workspace, Express sessions and college approval. Follow the [deployment guide](DEPLOYMENT_GUIDE.md) for current setup.
+
 ## Current state
 
 The existing browser application uses a demo-only session in `CC.auth`. It is not a security boundary. The Node.js/Express API currently exposes read-only profile endpoints and has no account registration, session validation, email verification, or authorization middleware.

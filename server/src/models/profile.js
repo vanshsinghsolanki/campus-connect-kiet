@@ -17,6 +17,7 @@ const profileSchema = new mongoose.Schema({
     trim: true,
     match: /^[A-Za-z0-9_-]{1,40}$/
   },
+  published: { type: Boolean, default: false },
   photo: { type: String, default: "", maxlength: 500 },
   name: { type: String, required: true, trim: true, maxlength: 100 },
   role: { type: String, required: true, enum: ["student", "senior", "alumni"] },

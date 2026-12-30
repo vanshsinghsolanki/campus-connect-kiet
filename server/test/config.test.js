@@ -16,7 +16,8 @@ test("development defaults restrict cross-origin access", () => {
 
 test("production accepts exact HTTPS origins and named SRV databases", () => {
   const config = loadConfig({
-    NODE_ENV: "production", PORT: "8080", RATE_LIMIT_PER_MINUTE: "30",
+    APP_ORIGIN: "https://campus.example", OIDC_CLIENT_ID: "test", OIDC_CLIENT_SECRET: "example",
+    REVIEWER_IDS: "100000000000000000000", NODE_ENV: "production", PORT: "8080", RATE_LIMIT_PER_MINUTE: "30",
     MONGODB_URI: "mongodb+srv://cluster.example/campus?retryWrites=true",
     ALLOWED_ORIGINS: "https://campus.example, https://other.example:8443"
   });
@@ -39,4 +40,17 @@ test("bad settings fail before any connection and never echo the URI", () => {
     assert.throws(() => loadConfig({ ...base, ...change }), error =>
       error instanceof ConfigError && !error.message.includes("private-value"));
   }
+});
+
+test("production fails closed when Google configuration is incomplete or a reviewer is an email", () => {
+  const valid = {
+    ...base, NODE_ENV: "production", APP_ORIGIN: "https://campus.example",
+    OIDC_CLIENT_ID: "example", OIDC_CLIENT_SECRET: "test", REVIEWER_IDS: "200000000000000000002"
+  };
+  for (const change of [
+    { APP_ORIGIN: "http://campus.example" }, { APP_ORIGIN: "https://campus.example/path" },
+    { OIDC_CLIENT_ID: "" }, { OIDC_CLIENT_SECRET: "" }, { REVIEWER_IDS: "" },
+    { REVIEWER_IDS: "person@example.com" }, { REVIEWER_IDS: "*" }
+  ]) assert.throws(() => loadConfig({ ...valid, ...change }), ConfigError);
+  assert.equal(loadConfig(base).identity, null);
 });
