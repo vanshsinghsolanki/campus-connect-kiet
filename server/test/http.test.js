@@ -88,7 +88,7 @@ test("unexpected failures log a matching request ID without query, profile ID or
 test("portal never serves the environment, server files or the demo sign-in paths", async t => {
   const call = await serve(t, { isDatabaseReady: () => true });
   for (const path of ["/.env", "/src/index.js", "/test-support/college.js", "/test-support/local.js",
-    "/test-support/preview.js", "/sample.txt", "/assets/js/data.js"]) {
+    "/test-support/preview.js", "/sample.txt", "/assets/js/data.js", "/assets/js/pages/login.js", "/assets/js/pages/messages.js", "/.git/config"]) {
     assert.equal((await call("/../.." + path)).status, 404);
   }
   const shell = await call("/../../register.html");
@@ -96,4 +96,18 @@ test("portal never serves the environment, server files or the demo sign-in path
   assert.equal(shell.headers.get("cache-control"), "no-store");
   assert.match(shell.headers.get("content-security-policy"), /frame-ancestors 'none'/);
   await checkError(await call("/profiles"), 503, "SIGN_IN_DISABLED");
+});
+
+test("KIET homepage is public and protected screens require a server session", async t => {
+  const call = await serve(t, {});
+  const home = await (await call("/../../")).text();
+  assert.match(home, /KIET Deemed to be University/);
+  assert.match(home, /college\.js/);
+  assert.doesNotMatch(home, /Choose a test account|<script>/);
+  const guest = { redirect: "manual", headers: { cookie: "cc-session=preview" } };
+  for (const page of ["messages", "my-profile", "admin", "profile", "campus-hub", "events", "resources", "opportunities"]) {
+    const res = await call("/../../" + page + ".html", guest);
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get("location"), "/login.html");
+  }
 });

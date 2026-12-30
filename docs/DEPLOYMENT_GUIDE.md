@@ -1,6 +1,6 @@
 # KIET portal setup and handover
 
-The [public preview](../README.md) can stay on GitHub Pages. Host the college portal separately on a college-controlled HTTPS origin. Deploy only the Node service. Obtain KIET authorization before handling real student data.
+The [public preview](../README.md) can stay on GitHub Pages. Host the college portal separately on a college-controlled HTTPS origin. Keep the project root, HTML and assets alongside `server/`. Start the Node service from `server/` and route HTTPS traffic to it. Never expose the checkout through a static file server. Obtain KIET authorization before handling real student data.
 
 ## 1. Agree on access with college IT
 

@@ -103,10 +103,7 @@ CC.page("people", function () {
                   "<li>" + icon("message") + "<div>Phone and email stay private. Use Message to chat directly.</div></li>" +
                   (p.company ? "<li>" + icon("building") + "<div><span>Company</span>" + esc(p.company) + "</div></li>" : "") +
                 "</ul>" +
-                '<div class="btn-row mt-2">' +
-                  (p.links.linkedin ? '<a class="btn btn--outline btn--sm" href="' + esc(p.links.linkedin) + '" aria-label="LinkedIn profile (demo link)">' + icon("linkedin") + "LinkedIn</a>" : "") +
-                  (p.links.github ? '<a class="btn btn--outline btn--sm" href="' + esc(p.links.github) + '" aria-label="GitHub profile (demo link)">' + icon("github") + "GitHub</a>" : "") +
-                "</div></div>" +
+                ProfileLinks.badges(p.links) + "</div>" +
 
                 '<div class="panel"><h2>At a glance</h2><div class="stat-row">' +
                   "<div><strong>" + u.formatNumber(p.connections) + "</strong><span>Connections</span></div>" +

@@ -1,7 +1,7 @@
 "use strict";
 
 // One student or mentor session. Keep private drafts and files out of browser storage.
-function createMessenger(mentor, showDirectory) {
+function createMessenger(mentor) {
   const inbox = byId("inbox");
   const composer = byId("composer");
   const input = composer.querySelector("textarea");
@@ -19,6 +19,7 @@ function createMessenger(mentor, showDirectory) {
   function select(id) {
     ++view;
     peer = id;
+    window.history.replaceState(null, "", "/messages.html" + (id ? "?to=" + encodeURIComponent(id) : ""));
     firstId = latestId = null;
     bubbles.replaceChildren();
     byId("thread").hidden = true;
@@ -134,11 +135,7 @@ function createMessenger(mentor, showDirectory) {
   async function open(id) {
     if (!inbox.hidden && id && peer === id) return;
     select(id);
-    byId("student").hidden = byId("listing").hidden = true;
-    byId("open-inbox").setAttribute("aria-pressed", "true");
-    byId("open-hub").setAttribute("aria-pressed", "false");
     inbox.hidden = false;
-    byId("member-nav").scrollIntoView({ block: "nearest" });
     try {
       await Promise.all([contacts(), messages()]);
     } catch (error) {
@@ -155,25 +152,12 @@ function createMessenger(mentor, showDirectory) {
     if (blocked && !confirm("Block " + name + "? Neither of you can open this chat or send messages until unblocked.")) return;
     await api("chats/" + id + "/block", { blocked });
     if (peer === id) select(null);
-    if (inbox.hidden) {
-      await showDirectory();
-      byId("count").textContent += " · " + name + " blocked. Manage in Messages.";
-    } else await contacts();
+    await contacts();
     status.textContent = name + (blocked ? " blocked." : " unblocked.");
   }
 
   if (mentor) byId("chat-hint").textContent = "Students can message you from your published mentor listing. Reply here.";
-  byId("open-inbox").onclick = () => attempt(() => open(null));
   byId("back-to-list").onclick = () => attempt(() => open(null));
-  byId("open-hub").onclick = () => attempt(async () => {
-    select(null);
-    inbox.hidden = true;
-    byId("open-inbox").setAttribute("aria-pressed", "false");
-    byId("open-hub").setAttribute("aria-pressed", "true");
-    byId("student").hidden = false;
-    byId("listing").hidden = mentor;
-    if (!mentor) await showDirectory();
-  });
   byId("older").onclick = () => attempt(() => messages(true));
   byId("block").onclick = () => attempt(() => block(peer, byId("chat-name").textContent, true));
   byId("attach").onclick = () => {
@@ -241,5 +225,5 @@ function createMessenger(mentor, showDirectory) {
   }
   setInterval(refresh, 10000);
   document.addEventListener("visibilitychange", refresh);
-  return { open, block };
+  return { open };
 }

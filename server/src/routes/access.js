@@ -67,12 +67,16 @@ function accessRoutes(settings, client, sessions, alumniClient) {
   return router;
 }
 
-function showSession(req, res) {
+function sessionInfo(req) {
   const member = req.member;
   const remainingMs = Math.max(0, req.identity.expiresAt.getTime() - Date.now());
-  if (!member) return res.json({ role: "reviewer", remainingMs });
-  res.json({ role: req.identity.kind, remainingMs, status: member.status, name: member.name,
-    profileId: member.profileId, validUntil: member.validUntil });
+  if (!member) return { role: "reviewer", remainingMs };
+  return { role: req.identity.kind, remainingMs, status: member.status, name: member.name,
+    profileId: member.profileId, validUntil: member.validUntil };
 }
 
-module.exports = { accessRoutes, showSession };
+function showSession(req, res) {
+  res.json(sessionInfo(req));
+}
+
+module.exports = { accessRoutes, showSession, sessionInfo };

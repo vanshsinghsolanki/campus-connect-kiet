@@ -42,7 +42,7 @@ Master of Computer Applications (MCA) · KIET Deemed to be University · 2026
 | **Institution** | KIET Deemed to be University |
 | **Course** | Front End Web Development |
 | **Course code** | 26CA205PCB |
-| **Current phase** | Public preview and separate college portal for testing |
+| **Current phase** | KIET website with server-backed accounts and a static preview |
 | **Primary technologies** | HTML5, CSS3, Vanilla JavaScript, Node.js and MongoDB |
 | **Hosting target** | GitHub Pages for the preview, Node for the college portal |
 
@@ -378,9 +378,9 @@ npm ci --include=dev
 npm run local
 ```
 
-Open [the practice portal](http://127.0.0.1:4000) in a normal window as **Asha Demo** and a private window as **Karan Demo**. Search for each other, choose **Message** and try the supplied sample file. The practice database is temporary. No Google, Atlas or college credentials are needed. For phone access or a manual staff approval exercise, see the [local guide](server/README.md#local-practice).
+Open [Campus Connect](http://127.0.0.1:4000). Choose **Sign in → Asha Demo** in a regular window and **Sign in → Karan Demo** in an incognito window. Open **My Profile** to add optional professional links. In **Campus Hub**, search for each other, choose **Message** and try the supplied sample file. The practice database is temporary. No Google, Atlas or college credentials are needed. For phone access or a manual staff approval exercise, see the [local guide](server/README.md#local-practice).
 
-To explore the original website as well, run these commands from the repository root in a second terminal.
+Port 4000 runs the full KIET layout and backend together. For testing just the standalone GitHub Pages preview, use these optional commands from the repository root.
 
 ```sh
 cd server
@@ -439,12 +439,12 @@ flowchart LR
 
 ## 🔒 Scope & limitations
 
-The public preview and the private portal are separate applications.
+The Node server uses the KIET website, session-based navigation and private member APIs on one origin. The GitHub Pages build is a standalone sample preview.
 
 - **College portal** requires a KIET-managed client, staff reviewer IDs, an isolated database and HTTPS hosting. It supports enrollment review, optional verified mentors, published listings and private direct messages. See [security limits](docs/SECURITY.md).
 - **Public demo** uses fictional data in `assets/js/data.js`. Anyone with the URL can view these samples.
 - **Campus Messages** in the preview stays in the browser. Portal messaging uses server sessions. File uploads remain off until a private scanner is configured.
-- **Browser-local state:** demo activity is stored in `localStorage` and is limited to the current browser environment.
+- **Browser-local state** in the standalone preview means demo activity is stored in `localStorage` and is limited to the current browser environment.
 - **Sample content:** profile names, biographies, images and listings are demonstration content, not a live institutional directory.
 
 Campus Connect is an independent academic project created for learning and demonstration. It is not presented here as an officially operated or endorsed KIET platform.

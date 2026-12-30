@@ -1,6 +1,6 @@
 "use strict";
 
-const path = require("node:path");
+const { site } = require("./site");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -8,6 +8,7 @@ const { rateLimit } = require("express-rate-limit");
 const Profile = require("./models/profile");
 const { createProfilesRouter } = require("./routes/profiles");
 const myProfile = require("./routes/my-profile");
+const hub = require("./routes/hub");
 const { reviewRoutes } = require("./routes/reviews");
 const { accessRoutes, showSession } = require("./routes/access");
 const { chats } = require("./routes/chats");
@@ -21,6 +22,7 @@ function createApp({
   client = null,
   alumniClient = null,
   scan = null,
+  practiceHtml = null,
   allowedOrigins = [],
   rateLimitPerMinute = 100,
   log = console.log
@@ -32,7 +34,7 @@ function createApp({
   app.use(helmet({
     referrerPolicy: { policy: "same-origin" },
     contentSecurityPolicy: { directives: {
-      "default-src": ["'self'"], "script-src": ["'self'"], "style-src": ["'self'"],
+      "default-src": ["'self'"], "script-src": ["'self'"], "style-src": ["'self'"], "style-src-attr": ["'unsafe-inline'"],
       "frame-ancestors": ["'none'"], "base-uri": ["'none'"],
       "form-action": ["'self'", "https://accounts.google.com"],
       "upgrade-insecure-requests": identity?.origin.startsWith("https://") ? [] : null
@@ -69,11 +71,8 @@ function createApp({
   }));
   app.use(express.json({ limit: "16kb", strict: true }));
 
-  // Serve only the portal shell. Never mount the repository, demo scripts, .env or test fixtures.
-  app.use(express.static(path.resolve(__dirname, "../public"), { cacheControl: false, redirect: false }));
-  app.get(["/login.html", "/register.html", "/verify.html", "/campus-hub.html", "/my-profile.html",
-    "/messages.html", "/profile.html", "/opportunities.html", "/events.html", "/resources.html"],
-  (_req, res) => res.redirect(303, "/"));
+  const auth = identity && client ? sessions(identity) : null;
+  app.use(site({ auth, isDatabaseReady, practiceHtml }));
   app.get("/api/v1/provider", (_req, res) => res.json({ provider: identity ? "google" : null, alumni: !!alumniClient }));
 
   app.use(["/auth", "/api/v1"], requireDatabase);
@@ -87,7 +86,6 @@ function createApp({
     next();
   });
   if (identity && client) {
-    const auth = sessions(identity);
     app.use(accessRoutes(identity, client, auth, alumniClient));
     app.use("/api/v1", auth.authenticate);
     app.get("/api/v1/session", showSession);
@@ -95,6 +93,7 @@ function createApp({
     if (alumniClient) app.use("/api/v1/alumni-invites", requireReviewer, invitations());
     app.use("/api/v1/chats", requireMember, chats(scan, auth.refresh));
     app.use("/api/v1/me/profile", requireMember, myProfile);
+    app.use("/api/v1/me/hub", requireStudent, hub);
     app.use("/api/v1/profiles", requireStudent, createProfilesRouter(Profile));
   } else {
     app.use(["/auth", "/api/v1/profiles", "/api/v1/session", "/api/v1/reviews", "/api/v1/me", "/api/v1/chats", "/api/v1/alumni-invites"],

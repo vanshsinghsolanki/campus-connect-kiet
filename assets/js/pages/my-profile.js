@@ -14,8 +14,7 @@ CC.page("my-profile", function () {
       { ok: !!me.headline, label: "Add a headline" },
       { ok: !!(me.bio && me.bio.length > 20), label: "Write a short bio" },
       { ok: (me.skills || []).length >= 3, label: "Add at least 3 skills" },
-      { ok: (me.openTo || []).length > 0, label: "Choose what you're open to" },
-      { ok: !!(me.links && (me.links.linkedin || me.links.github)), label: "Add LinkedIn or GitHub" }
+      { ok: (me.openTo || []).length > 0, label: "Choose what you're open to" }
     ];
     var done = checks.filter(function (c) { return c.ok; }).length;
     return { pct: Math.round((done / checks.length) * 100), checks: checks };
@@ -78,11 +77,7 @@ CC.page("my-profile", function () {
           '<div class="panel"><h2>About</h2><p>' + (me.bio ? esc(me.bio) : '<span class="muted">Tell people what you\'re working on and how they can help.</span>') + "</p></div>" +
           '<div class="panel"><h2>Skills</h2>' + ((me.skills || []).length ? ui.chips(me.skills) : '<p class="muted">No skills added yet.</p>') + "</div>" +
           '<div class="panel"><h2>Open to</h2>' + ((me.openTo || []).length ? ui.chips(me.openTo) : '<p class="muted">Not set.</p>') + "</div>" +
-          '<div class="panel"><h2>Links</h2><div class="btn-row">' +
-            (me.links && me.links.linkedin ? '<a class="btn btn--outline btn--sm" href="' + esc(me.links.linkedin) + '" target="_blank" rel="noopener noreferrer">' + icon("linkedin") + "LinkedIn</a>" : "") +
-            (me.links && me.links.github ? '<a class="btn btn--outline btn--sm" href="' + esc(me.links.github) + '" target="_blank" rel="noopener noreferrer">' + icon("github") + "GitHub</a>" : "") +
-            (!me.links || !(me.links.linkedin || me.links.github) ? '<p class="muted">No links added.</p>' : "") +
-          "</div></div>"
+          ProfileLinks.badges(me.links)
         ) +
 
         panel("saved",
@@ -262,27 +257,27 @@ CC.page("my-profile", function () {
           '<fieldset class="field"><legend class="field__label">Open to</legend><div class="choice-chips">' +
             openOptions.map(function (o) { return '<label class="choice-chip"><input type="checkbox" name="openTo" value="' + esc(o) + '" data-array' + ((me.openTo || []).indexOf(o) > -1 ? " checked" : "") + "><span>" + esc(o) + "</span></label>"; }).join("") +
           "</div></fieldset>" +
-          '<div class="form-grid">' +
-            C.field("e-linkedin", "LinkedIn URL", '<input id="e-linkedin" name="linkedin" type="url" value="' + esc((me.links || {}).linkedin || "") + '" placeholder="https://linkedin.com/in/…">') +
-            C.field("e-github", "GitHub / Portfolio", '<input id="e-github" name="github" type="url" value="' + esc((me.links || {}).github || "") + '" placeholder="https://github.com/…">') +
-          "</div>" +
+          '<div class="field"><h3>Professional profiles (optional)</h3><div id="profile-links"></div></div>' +
         "</form>",
       footer: '<button type="button" class="btn btn--ghost" data-close>Cancel</button><button type="submit" form="edit-form" class="btn btn--primary">Save changes</button>',
       onOpen: function (el, close) {
         var form = CC.forms.enhance(el.querySelector("#edit-form"));
+        var readLinks = ProfileLinks.editor(el.querySelector("#profile-links"), me.links);
         var photoCtl = C.photoPicker(el.querySelector("#edit-photo-root"), { id: "edit-photo", value: me.photo || "" });
         skillsCtl = C.tagInput(el.querySelector("#edit-skills-root"), { id: "edit-skills", name: "skills", required: true, values: me.skills || [], suggestions: C.allSkills() });
         form.addEventListener("submit", function (e) {
           e.preventDefault();
           if (!CC.forms.validate(form)) return;
           var d = CC.forms.serialize(form);
+          var links;
+          try { links = readLinks(); } catch (err) { ui.toast(err.message, { type: "error" }); return; }
           ui.setLoading(el.querySelector("button[type=submit]"), true, "Saving…");
           ui.fakeRequest(600).then(function () {
             CC.auth.saveUser({
               name: d.name.trim(), photo: photoCtl.value(), role: d.role, department: d.department, batch: +d.batch,
               headline: d.headline.trim(), company: (d.company || "").trim(), bio: (d.bio || "").trim(),
               skills: skillsCtl.values(), openTo: [].concat(d.openTo || []),
-              links: { linkedin: d.linkedin || "", github: d.github || "" }
+              links: links
             });
             close();
             refreshHeaderAvatars();

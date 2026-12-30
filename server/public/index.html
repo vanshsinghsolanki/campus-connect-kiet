@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Campus Connect · KIET</title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/portal.css">
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/profile-links.js" defer></script>
   <script src="/messages.js" defer></script>
   <script src="/portal.js" defer></script>
 </head>
-<body>
-  <header>
-    <div class="wrap bar">
-      <a href="/" class="brand"><span class="mark" aria-hidden="true">CC</span> Campus Connect</a>
-      <button id="logout" class="quiet" hidden>Sign out</button>
-    </div>
-  </header>
-  <main class="wrap">
+<body data-page="account">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+  <main class="container portal" id="main" tabindex="-1">
     <noscript>Enable JavaScript to use the college sign-in service.</noscript>
     <p role="alert" id="error" hidden></p>
     <p id="loading" role="status">Checking your access…</p>
@@ -55,32 +56,31 @@
       <p id="explain"></p>
       <a href="/">Check status</a>
     </section>
-    <nav id="member-nav" aria-label="Member tools" hidden>
-      <button id="open-hub" aria-pressed="true">Campus Hub</button>
-      <button id="open-inbox" aria-pressed="false">Messages</button>
-    </nav>
-    <section id="student" hidden>
-      <p class="eyebrow">Campus Hub</p>
-      <h1 id="hub-title">Explore members</h1>
-      <p id="greeting"></p>
-      <details class="panel">
-        <summary id="visibility">My directory listing</summary>
+    <section id="member" class="panel narrow" hidden></section>
+    <section id="student" class="profile-layout" hidden>
+      <aside class="panel profile-preview">
+        <p class="eyebrow">My profile</p>
+        <h1 id="hub-title"></h1>
+        <p id="greeting"></p>
+        <div id="published-preview"></div>
+      </aside>
+      <article class="panel">
+        <h2 id="visibility">My directory listing</h2>
         <form id="profile">
-          <p>Approved students can read your published listing and message you directly. Keep contact details out of your profile. Hiding the listing leaves existing chats open.</p>
+          <p>Approved students can read your published listing and message you directly. Keep contact details out of your profile. Hiding also hides your interests and ideas. Republishing restores them. Existing chats stay open.</p>
           <p id="origin-info">Your course and graduation year come from your verified KIET address.</p>
           <label id="advice" hidden>Guidance for students
             <textarea name="guidance" rows="4" maxlength="800" placeholder="What helped you get your first internship? What would you do differently?"></textarea>
           </label>
           <label>Headline <input name="headline" required maxlength="120" placeholder="Looking for a web project team"></label>
           <label>Skills, separated by commas <input name="skills" maxlength="420" placeholder="Java, Python, CSS"></label>
-          <div class="actions"><button>Publish to students</button><button id="hide" type="button" class="quiet" hidden>Hide my listing</button></div>
+          <h3>Professional profiles <small>(optional)</small></h3>
+          <p>Share only public profiles. Other students can follow these links and see any information there. Remove a link and save to take it off your listing.</p>
+          <div id="profile-links"></div>
+          <p id="profile-status" role="status"></p>
+          <div class="actions"><button id="publish">Publish to students</button><button id="hide" type="button" class="quiet" hidden>Hide my listing</button></div>
         </form>
-      </details>
-      <label id="mentor-filter" hidden><input id="mentors-only" type="checkbox"> Alumni mentors only</label>
-      <form id="search" class="bar">
-        <input name="q" type="search" aria-label="Search members" maxlength="120" placeholder="Search by name, department or skill">
-        <button>Search</button>
-      </form>
+      </article>
     </section>
     <section id="review" hidden>
       <p class="eyebrow">College administration</p>
@@ -156,6 +156,6 @@
       <p id="chat-status" role="status"></p>
     </section>
   </main>
-  <footer class="wrap">KIET · Campus Connect &nbsp; / &nbsp; Sign out before leaving a shared device.</footer>
+  <div id="app-footer"></div>
 </body>
 </html>

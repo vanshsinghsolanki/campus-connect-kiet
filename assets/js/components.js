@@ -22,6 +22,7 @@
   var C = (CC.components = {});
 
   C.messageLink = function (p, small) {
+    if (CC.session && p.id === CC.session.profileId) return '<a class="btn btn--primary btn--sm" href="my-profile.html">Edit profile</a>';
     return '<a class="btn btn--primary' + (small ? ' btn--sm' : '') + '" href="messages.html?to=' +
       encodeURIComponent(p.id) + '">' + icon("message") + 'Message</a>';
   };
@@ -229,6 +230,7 @@
 
   /* ---------- Apply (demo) ---------- */
   A.apply = function (o) {
+    if (CC.college) return ui.toast("Sample catalogue only. No applications or registrations are collected.", { type: "info" });
     ui.modal.closeAll();
     var user = currentUser();
     setTimeout(function () {
@@ -386,6 +388,7 @@
 
   /* ---------- Event registration (demo) ---------- */
   A.registerEvent = function (e) {
+    if (CC.college) return ui.toast("Sample catalogue only. No applications or registrations are collected.", { type: "info" });
     ui.modal.closeAll();
     var user = currentUser();
     setTimeout(function () {

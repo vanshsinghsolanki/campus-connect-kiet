@@ -197,6 +197,16 @@ test("isolated MongoDB, Google token validation and college approval", {
       role: "student", verification: "verified", skills: listing.skills, headline: listing.headline });
     const filtered = await read("profiles?role=student&department=mca&batch=2028&skill=Java&verification=verified&q=Java", member);
     assert.deepEqual(filtered.data, [detail.data]);
+    const links = { leetcode: "https://leetcode.com/u/demo/", unstop: "https://unstop.com/u/demo" };
+    assert.equal((await post("me/profile", member, { ...listing, links: { ...links, github: "" } })).status, 204);
+    assert.deepEqual((await read("me/profile", member)).data.links, links);
+    assert.deepEqual((await read("profiles/" + id, member)).data.links, links);
+    assert.equal((await post("me/profile", member, { ...listing, links: { github: "javascript:alert(1)" } })).status, 400);
+    assert.equal((await post("me/profile", member, listing)).status, 204);
+    assert.deepEqual((await read("profiles", member)).data[0].links, links);
+    assert.equal((await post("me/profile", member, { ...listing, links: {} })).status, 204);
+    assert.deepEqual((await read("profiles/" + id, member)).data, detail.data);
+
     assert.equal((await read("profiles?q=%5B", member)).pagination.total, 0);
     assert.equal((await read("profiles?limit=1&page=2", member)).data.length, 0);
     for (const path of ["profiles?page=0", "profiles?q=a&q=b", "profiles/invalid.id"]) {
@@ -205,6 +215,34 @@ test("isolated MongoDB, Google token validation and college approval", {
     assert.equal((await post("me/profile", member, { published: false })).status, 204);
     assert.equal((await get("profiles/" + id, member)).status, 404);
     assert.equal((await post("me/profile", member, listing)).status, 204);
+  });
+
+  await t.test("Hub shares only opted-in interests and ideas on a visible student profile", async () => {
+    const interests = { intro: "Curious about data", interests: ["Data"], goals: [], skills: ["Python"],
+      learning: ["Finance"], level: "Beginner", collaboration: ["Project partner"] };
+    const idea = { title: "Study group", type: "Learning partner", skills: [], description: "Compare datasets" };
+    assert.equal((await post("me/hub/interests", reviewer, { interests })).status, 403);
+    assert.equal((await post("me/hub/interests", member, { interests })).status, 204);
+    assert.equal((await post("me/hub/ideas", member, { ...idea, author: "other" })).status, 400);
+    assert.equal((await post("me/hub/ideas", member, { ...idea, title: "name@example.com" })).status, 400);
+    const response = await post("me/hub/ideas", member, idea);
+    assert.equal(response.status, 201);
+    const { data } = await response.json();
+    const row = (await read("profiles?hub=1", member)).data[0];
+    assert.deepEqual(row.interests, interests);
+    assert.deepEqual(row.ideas, [data]);
+    assert.equal(row.email, undefined);
+    assert.equal(row.owner, undefined);
+    assert.equal((await read("profiles/" + id, member)).data.ideas, undefined);
+    assert.equal((await post("me/profile", member, { published: false })).status, 204);
+    assert.deepEqual((await read("profiles?hub=1", member)).data, []);
+    assert.equal((await post("me/hub/ideas", member, idea)).status, 409);
+    assert.equal((await post("me/profile", member, listing)).status, 204);
+    assert.equal((await post("me/hub/interests", member, { interests: null })).status, 204);
+    assert.equal((await post("me/hub/ideas/" + data.id + "/remove", member, {})).status, 204);
+    const cleared = (await read("profiles?hub=1", member)).data[0];
+    assert.equal(cleared.interests, undefined);
+    assert.deepEqual(cleared.ideas, []);
   });
 
   await t.test("suspension removes an existing listing for other students and ends every old session", async () => {

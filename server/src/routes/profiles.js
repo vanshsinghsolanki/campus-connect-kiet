@@ -1,5 +1,7 @@
 "use strict";
 
+const { normalize } = require("../../../assets/js/profile-links");
+
 const express = require("express");
 const { Chat } = require("../models/chat");
 const { ApiError } = require("../http");
@@ -7,7 +9,7 @@ const { ApiError } = require("../http");
 const PAGE_DEFAULT = 1;
 const LIMIT_DEFAULT = 20;
 const LIMIT_MAX = 50;
-const ALLOWED_QUERY_KEYS = new Set(["q", "department", "role", "verification", "batch", "skill", "page", "limit"]);
+const ALLOWED_QUERY_KEYS = new Set(["q", "department", "role", "verification", "batch", "skill", "page", "limit", "hub"]);
 const PUBLIC_FIELDS = ["id", "name", "role", "department", "batch", "verification", "headline", "skills", "guidance"];
 
 function oneString(query, key) {
@@ -27,6 +29,7 @@ function parseListQuery(query) {
     if (!ALLOWED_QUERY_KEYS.has(key)) throw new ApiError(400, "INVALID_QUERY", "Unknown query parameter.");
   });
 
+  if (query.hub !== undefined && query.hub !== "1") throw new ApiError(400, "INVALID_QUERY", "Invalid directory view.");
   const q = oneString(query, "q");
   const department = oneString(query, "department").toUpperCase();
   const role = oneString(query, "role");
@@ -88,11 +91,13 @@ function toPublicProfile(profile) {
   PUBLIC_FIELDS.forEach(function (key) {
     if (value[key] !== undefined) output[key] = value[key];
   });
+  const links = normalize(value.links, false);
+  if (Object.keys(links).length) output.links = links;
   return output;
 }
 
 // The lookup also hides old listings immediately when eligibility is withdrawn or expires.
-function visibleProfiles(filter, alumniEnabled) {
+function visibleProfiles(filter, alumniEnabled, hub = false) {
   return [
     { $match: { ...filter, published: true } },
     ...(!alumniEnabled ? [{ $match: { role: "student" } }] : []),
@@ -100,13 +105,13 @@ function visibleProfiles(filter, alumniEnabled) {
       from: "memberships", localField: "id", foreignField: "profileId", as: "owner",
       pipeline: [
         { $match: { status: "approved", validUntil: { $gt: new Date() } } },
-        { $project: { _id: 0, kind: 1, profileId: 1 } }
+        { $project: { _id: 0, ...(hub ? { interests: 1, ideas: 1 } : { links: 1 }), kind: 1, profileId: 1 } }
       ]
     } },
     { $match: { "owner.0": { $exists: true }, $expr: {
       $eq: ["$role", { $ifNull: [{ $first: "$owner.kind" }, "student"] }]
     } } },
-    { $project: { _id: 0, ...Object.fromEntries(PUBLIC_FIELDS.map(key => [key, 1])) } }
+    { $project: { _id: 0, ...(hub ? { interests: 1, ideas: 1 } : { links: 1 }), ...Object.fromEntries(PUBLIC_FIELDS.map(key => [key, 1])) } }
   ];
 }
 
@@ -122,7 +127,7 @@ function createProfilesRouter(ProfileModel) {
     const { filter, page, limit } = parseListQuery(req.query);
     filter.id = { $nin: await blockedIds(req.member.profileId) };
     const [result] = await ProfileModel.aggregate([
-      ...visibleProfiles(filter, req.app.locals.alumniEnabled),
+      ...visibleProfiles(filter, req.app.locals.alumniEnabled, !!req.query.hub),
       { $facet: {
         rows: [{ $sort: { name: 1, id: 1 } }, { $skip: (page - 1) * limit }, { $limit: limit }],
         count: [{ $count: "total" }]
@@ -130,7 +135,7 @@ function createProfilesRouter(ProfileModel) {
     ]);
     const total = result.count[0]?.total || 0;
     res.json({
-      data: result.rows.map(toPublicProfile),
+      data: req.query.hub ? result.rows : result.rows.map(toPublicProfile),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
     });
   });

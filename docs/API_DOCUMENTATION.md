@@ -15,6 +15,25 @@ The paths below follow `/api/v1`. For API writes send JSON (raw bytes for file u
 | POST /me/profile | Approved member | Publish with headline, skills and published set to true. Graduates must include guidance. Send only published set to false to hide. |
 | GET /profiles | Approved student | Published directory entries with pagination |
 | GET /profiles/:id | Approved student | One published listing or 404 |
+| POST /me/hub/interests | Approved student with a published listing | Send an interests object or null to reset. |
+| POST /me/hub/ideas | Same | Add a title, description, type and skills. Maximum five ideas per student. |
+| POST /me/hub/ideas/:id/remove | Same | Remove an idea from your own listing. |
+
+### Professional profiles
+
+In `POST /me/profile` the optional `links` object replaces the previous set. Omit it to keep existing links or send `{}` to clear them. Only supported HTTPS profile URLs are accepted. Empty values are omitted. See [the shared platform definitions](../assets/js/profile-links.js) for examples.
+
+```json
+{
+  "headline": "Exploring business analytics",
+  "skills": ["SQL"],
+  "published": true,
+  "links": {
+    "leetcode": "https://leetcode.com/u/example/",
+    "unstop": "https://unstop.com/u/example"
+  }
+}
+```
 
 ## Graduate invitations and direct messages
 
@@ -44,6 +63,7 @@ Each list parameter may appear once. Unknown keys and repeated values return 400
 | `verification` | `verified`, `pending` or `unverified`. Only published, approved members can appear. |
 | `batch` | Four-digit year from 1900 through 2100 |
 | `skill` | Exact skill, case-sensitive, up to 50 characters |
+| `hub` | Set to 1 for shared interests and ideas instead of professional links. Visibility and block rules still apply. |
 | `page` | 1–100000, default 1 |
 | `limit` | 1–50, default 20 |
 

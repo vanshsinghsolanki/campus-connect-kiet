@@ -1,6 +1,6 @@
 # Campus Connect · KIET portal
 
-Start here for the private directory, staff review queue and Campus Messages. The public website at the repository root is a fictional preview. The portal serves only its own `public/` folder.
+One Node server runs the KIET homepage, Campus Hub, member profiles, student review and Campus Messages. Keep the full project directory together. Only explicitly selected website files and API routes are served.
 
 ## Local practice
 
@@ -13,13 +13,22 @@ npm run local
 
 The first launch downloads a compatible MongoDB binary. A fresh, authenticated MongoDB process runs on loopback. It uses a temporary database and its own randomly generated credentials. No `.env`, cloud database or Google setup is needed. The accounts are fictional and sign-in is simulated. Never enter personal information. Stop with Ctrl+C. Restarting creates a fresh practice database.
 
-1. Open [the portal](http://127.0.0.1:4000) in a regular window and select **Asha Demo**.
-2. Open the same URL in a **private or incognito window** and select **Karan Demo**. Two regular tabs share a login.
-3. Search for the other name. Choose **Message**, send a note and open **Messages** in the other window. The active inbox checks for updates every ten seconds.
-4. Download **sample.txt** from the top of the portal. Use **Attach file → Send** and download the file in the other window. The default lab accepts only those exact bytes. It does not scan arbitrary uploads.
+1. Open [the portal](http://127.0.0.1:4000) in a regular window and select **Sign in → Asha Demo**.
+2. Open the same URL in a **private or incognito window** and select **Sign in → Karan Demo**. Two regular tabs share a login.
+3. In **Campus Hub** search for the other name. Choose **Message**, send a note and open **Messages** in the other window. The active inbox checks for updates every ten seconds.
+4. Download **sample.txt** at the top of Messages. Use **Attach file → Send** and download the file in the other window. The default lab accepts only those exact bytes. It does not scan arbitrary uploads.
 5. Choose **Block** in one chat. Both participants lose access to that thread and its downloads. Choose **Messages → Blocked members → Unblock** to restore access.
 
-For the original static website, use a second terminal in `server` and run `npm run preview`. Visit [the preview](http://127.0.0.1:5500). Its sample activity stays in the browser and is separate from the portal.
+### Profile links and Campus Hub
+
+Open the account menu → **My Profile → Add a profile link**. Choose a platform, paste a public HTTPS profile URL and select **Save changes** or **Publish to students**. Leave the selector empty to skip links. Choose **Remove** and save to withdraw a link. Only links you supply appear on the profile. Links identify external accounts you choose to share. Campus Connect does not verify their ownership.
+
+The supported profiles include LinkedIn, GitHub, LeetCode, Unstop, HackerRank, CodeChef, Codeforces, GeeksforGeeks, Kaggle, Tableau Public, Medium, Behance, Dribbble and Google Scholar. Use only fictional examples in practice mode.
+
+Students can share interests and up to five project ideas from Campus Hub. Hiding the directory listing also hides these items. Republishing restores them. The matching score is an illustrative rule-based score. The sample opportunity, event and resource catalogues do not accept live applications. Their bookmarks last for the current page.
+
+Port 4000 includes the KIET design. The optional `npm run preview` command on port 5500 runs only the separate static GitHub Pages preview.
+
 
 ### Optional practice modes
 
@@ -85,6 +94,9 @@ Mentors first need a private invitation issued after staff check their degree an
 | Check KIET email rules and Google tokens | [identity.js](src/auth/identity.js), [settings.js](src/auth/settings.js) |
 | Understand cookies and permissions | [sessions.js](src/auth/sessions.js), [access.js](src/routes/access.js) |
 | Review student approvals and suspensions | [reviews.js](src/routes/reviews.js) |
+| Serve the shared website | [site.js](src/site.js), [college.js](public/college.js) |
+| Validate professional links | [profile-links.js](../assets/js/profile-links.js) |
+| Share interests and ideas | [hub.js](src/routes/hub.js) |
 | Publish, hide or find profiles | [my-profile.js](src/routes/my-profile.js), [profiles.js](src/routes/profiles.js) |
 | Check graduate invitations | [alumni.js](src/routes/alumni.js) |
 | Follow a message, block or file download | [messages.js](public/messages.js), [chats.js](src/routes/chats.js), [attachments.js](src/attachments.js) |

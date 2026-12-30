@@ -2,31 +2,11 @@
 
 const byId = id => document.getElementById(id);
 const field = name => byId("profile").elements.namedItem(name);
-let reviewer = false;
-let mentor = false;
-let myId;
-let messenger;
+const session = CC.session;
+const mentor = session?.role === "alumni";
+let readLinks;
 let page = 1;
-let query = "";
 let sequence = 0;
-
-async function api(path, body) {
-  const upload = body instanceof File;
-  const response = await fetch("/api/v1/" + path, body ? {
-    method: "POST",
-    headers: { "Content-Type": upload ? "application/octet-stream" : "application/json", "X-Campus-Request": "1" },
-    body: upload ? body : JSON.stringify(body)
-  } : {});
-  if (response.status === 204) return;
-  if (response.status === 401) {
-    if (path === "session") return null;
-    location.replace("/");
-    throw new Error("Please sign in again.");
-  }
-  const data = await response.json();
-  if (!response.ok) throw Object.assign(new Error(data.error?.message || "Please try again."), { status: response.status });
-  return data;
-}
 
 async function attempt(action) {
   byId("error").hidden = true;
@@ -47,25 +27,50 @@ function element(tag, text) {
   return node;
 }
 
-function memberCard(row, card) {
-  if (row.role === "alumni") {
-    const label = element("span", "Degree verified · Alumni mentor");
-    label.className = "verified";
-    card.append(label);
+function showProfile(row, card) {
+  if (!row) return;
+  const label = element("span", [row.department, row.batch, mentor || row.role === "alumni" ? "Alumni mentor" : "Student"].join(" · "));
+  label.className = "badge badge--primary";
+  card.append(label, element("p", row.headline));
+  if (row.skills.length) {
+    card.append(element("h3", "Skills"));
+    card.insertAdjacentHTML("beforeend", CC.ui.chips(row.skills));
   }
-  card.append(element("p", row.department + " · " + row.batch), element("p", row.headline),
-    element("p", row.skills.join(" · ")));
-  if (row.guidance) card.append(element("p", row.guidance));
-  if (row.id === myId) return;
+  if (row.guidance) card.append(element("h3", "Guidance for students"), element("p", row.guidance));
+  const links = ProfileLinks.badges(row.links);
+  if (links) {
+    card.append(element("h3", "Professional profiles"));
+    card.insertAdjacentHTML("beforeend", links);
+  }
+}
+
+async function viewMember(id) {
+  if (!id || !/^[a-zA-Z0-9_-]{1,40}$/.test(id)) throw new Error("Select a profile in Campus Hub.");
+  const { data } = await api("profiles/" + id);
+  const card = byId("member");
+  const back = element("a", "← Campus Hub");
+  back.href = "/campus-hub.html";
+  card.append(back, element("h1", data.name));
+  showProfile(data, card);
   const actions = element("div", "");
   actions.className = "actions";
-  const message = element("button", "Message");
-  message.onclick = () => attempt(() => messenger.open(row.id));
-  const block = element("button", "Block");
-  block.className = "quiet";
-  block.onclick = () => attempt(() => messenger.block(row.id, row.name, true));
-  actions.append(message, block);
+  const own = data.id === session.profileId;
+  const link = element("a", own ? "Edit my profile" : "Message");
+  link.className = "btn btn--primary";
+  link.href = own ? "/my-profile.html" : "/messages.html?to=" + encodeURIComponent(data.id);
+  actions.append(link);
+  if (!own) {
+    const block = element("button", "Block");
+    block.className = "quiet";
+    block.onclick = () => attempt(async () => {
+      if (!confirm("Block " + data.name + "? You can unblock them in Messages.")) return;
+      await api("chats/" + data.id + "/block", { blocked: true });
+      location.replace("/campus-hub.html");
+    });
+    actions.append(block);
+  }
   card.append(actions);
+  card.hidden = false;
 }
 
 function reviewCard(row, card) {
@@ -112,15 +117,14 @@ function reviewCard(row, card) {
 async function list(nextPage) {
   const request = ++sequence;
   const params = new URLSearchParams({ page: nextPage });
-  const invites = reviewer && byId("queue").value === "invitations";
-  if (!invites) params.set(reviewer ? "status" : "q", reviewer ? byId("queue").value : query);
-  if (!reviewer && byId("mentors-only").checked) params.set("role", "alumni");
+  const invites = byId("queue").value === "invitations";
+  if (!invites) params.set("status", byId("queue").value);
   byId("cards").replaceChildren();
   byId("count").textContent = "Loading…";
   byId("pages").hidden = true;
   let result;
   try {
-    result = await api((invites ? "alumni-invites?" : reviewer ? "reviews?" : "profiles?") + params);
+    result = await api((invites ? "alumni-invites?" : "reviews?") + params);
   } catch (error) {
     if (request === sequence) byId("count").textContent = "Could not load results. Please retry.";
     throw error;
@@ -131,14 +135,13 @@ async function list(nextPage) {
     const card = element("article", "");
     card.className = "panel";
     card.append(element("h2", row.name));
-    if (reviewer) reviewCard(row, card);
-    else memberCard(row, card);
+    reviewCard(row, card);
     byId("cards").append(card);
   }
   byId("count").textContent = result.data.length ? "Page " + page + " · " + result.data.length + " shown"
-    : reviewer ? "No entries in this queue." : "No published profiles found.";
+    : "No entries in this queue.";
   byId("previous").disabled = page === 1;
-  byId("next").disabled = reviewer ? !result.more : page >= result.pagination.totalPages;
+  byId("next").disabled = !result.more;
   byId("pages").hidden = byId("previous").disabled && byId("next").disabled;
 }
 
@@ -146,6 +149,10 @@ async function loadProfile() {
   const { data } = await api("me/profile");
   byId("visibility").textContent = "My directory listing · " + (data?.published ? "Published" : "Hidden");
   byId("hide").hidden = !data?.published;
+  readLinks = ProfileLinks.editor(byId("profile-links"), data?.links);
+  byId("published-preview").replaceChildren();
+  showProfile(data, byId("published-preview"));
+  byId("publish").textContent = data?.published ? "Save changes" : "Publish to students";
   if (data) {
     field("headline").value = data.headline;
     if (mentor) field("guidance").value = data.guidance || "";
@@ -153,29 +160,33 @@ async function loadProfile() {
   }
 }
 
+async function updateProfile(values, message) {
+  const form = byId("profile");
+  if (form.inert) return;
+  form.inert = true;
+  byId("profile-status").textContent = "";
+  try {
+    await api("me/profile", values);
+    await loadProfile();
+    byId("profile-status").textContent = message;
+  } finally {
+    form.inert = false;
+  }
+}
+
 byId("profile").onsubmit = event => {
   event.preventDefault();
-  attempt(async () => {
-    await api("me/profile", {
-      published: true,
-      ...(mentor ? { guidance: field("guidance").value.trim() } : {}),
-      headline: field("headline").value.trim(),
-      skills: field("skills").value.split(",").map(s => s.trim()).filter(Boolean)
-    });
-    await loadProfile();
-    if (!mentor) await list(1);
-  });
+  byId("profile-status").textContent = "";
+  attempt(() => updateProfile({
+    published: true,
+    ...(mentor ? { guidance: field("guidance").value.trim() } : {}),
+    headline: field("headline").value.trim(),
+    links: readLinks(),
+    skills: field("skills").value.split(",").map(s => s.trim()).filter(Boolean)
+  }, "Profile saved and visible in Campus Hub."));
 };
-byId("hide").onclick = () => attempt(async () => {
-  await api("me/profile", { published: false });
-  await loadProfile();
-  if (!mentor) await list(1);
-});
-byId("search").onsubmit = event => {
-  event.preventDefault();
-  query = event.target.elements.q.value.trim();
-  attempt(() => list(1));
-};
+byId("hide").onclick = () => attempt(() => updateProfile({ published: false }, "Listing hidden."));
+
 function dismissCode() {
   byId("invite-code").textContent = "";
   byId("invitation").hidden = true;
@@ -199,19 +210,12 @@ byId("invite").onsubmit = event => {
     if (byId("queue").value === "invitations") await list(1);
   });
 };
-byId("mentors-only").onchange = () => attempt(() => list(1));
 byId("queue").onchange = () => attempt(() => list(1));
 byId("previous").onclick = () => attempt(() => list(page - 1));
 byId("next").onclick = () => attempt(() => list(page + 1));
-byId("logout").onclick = () => attempt(async () => {
-  await api("logout", {});
-  location.replace("/");
-});
-window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
-
 attempt(async () => {
   const { provider, alumni } = await api("provider");
-  const session = provider && await api("session");
+
   if (!session) {
     byId("login").hidden = false;
     if (provider) {
@@ -226,19 +230,12 @@ attempt(async () => {
     if (location.search.includes("error=signin")) throw new Error("Sign-in failed. Select your KIET-issued @kiet.edu Google account. If this continues, contact college IT.");
     return;
   }
-  // Clear sensitive views on shared devices even if the user stops interacting.
-  const deadline = Date.now() + session.remainingMs;
-  const expire = () => {
-    if (Date.now() >= deadline) {
-      document.querySelector("main").replaceChildren();
-      location.replace("/");
-    }
-  };
-  setTimeout(expire, Math.max(0, deadline - Date.now()) + 100);
-  document.addEventListener("visibilitychange", expire);
-  byId("logout").hidden = false;
-  reviewer = session.role === "reviewer";
-  if (!reviewer && session.status !== "approved") {
+  if (session.role === "reviewer") {
+    byId("review").hidden = byId("listing").hidden = false;
+    byId("invite-panel").hidden = byId("open-invites").hidden = !alumni;
+    return list(1);
+  }
+  if (session.status !== "approved") {
     byId("waiting").hidden = false;
     byId("status").textContent = session.status === "pending" ? "Waiting for college approval" : "Access " + session.status;
     byId("explain").textContent = session.status === "pending" ?
@@ -246,28 +243,21 @@ attempt(async () => {
       "Please contact college staff to review your enrollment.";
     return;
   }
-  byId(reviewer ? "review" : "student").hidden = false;
-  if (reviewer) {
-    byId("invite-panel").hidden = byId("open-invites").hidden = !alumni;
-  } else {
-    mentor = session.role === "alumni";
-    myId = session.profileId;
-    messenger = createMessenger(mentor, () => list(1));
-    byId("member-nav").hidden = false;
-    byId("mentor-filter").hidden = mentor || !alumni;
-    byId("search").hidden = mentor;
-    if (mentor) {
-      byId("hub-title").textContent = "Your mentor profile";
-      byId("origin-info").textContent = "Your course and year come from KIET records. Publish your guidance so students can message you directly.";
-      byId("advice").hidden = false;
-      field("guidance").required = true;
-      byId("visibility").parentElement.open = true;
-    }
-    byId("greeting").textContent = "Welcome, " + session.name + ". Your access lasts until " +
-      new Date(session.validUntil).toLocaleDateString("en-IN") + ".";
-    await loadProfile();
+  const params = new URLSearchParams(location.search);
+  const screen = document.body.dataset.page;
+  if (screen === "messages") {
+    const id = params.get("to");
+    if (id && !/^[a-f0-9-]{36}$/.test(id)) throw new Error("Select a member in Campus Hub.");
+    return createMessenger(mentor).open(id || null);
   }
-  if (mentor) return;
-  byId("listing").hidden = false;
-  await list(1);
+  if (screen === "profile") return viewMember(params.get("id"));
+  byId("hub-title").textContent = session.name;
+  if (mentor) {
+    byId("origin-info").textContent = "Your course and year come from KIET records. Publish your guidance so students can message you directly.";
+    byId("advice").hidden = false;
+    field("guidance").required = true;
+  }
+  byId("greeting").textContent = "Access until " + new Date(session.validUntil).toLocaleDateString("en-IN");
+  await loadProfile();
+  byId("student").hidden = false;
 });

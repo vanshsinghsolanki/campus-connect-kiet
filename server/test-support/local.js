@@ -74,19 +74,18 @@ function practicePage() {
       <h2>${manual ? "Try the college review" : "Try a direct message"}</h2>
       <p>${manual ? "Sign in as Test Reviewer, approve both test accounts and sign out. Each student needs to sign in after approval and publish their own listing." :
         "Both fictional profiles are already approved and published in this practice database."}</p>
-      <ol><li>Search for the other student.</li><li>Choose Message and send a note.</li>
+      <ol><li>Open Campus Hub and search for the other student.</li><li>Choose Message and send a note.</li>
       <li>Open Messages in the other window to reply.</li></ol>
       <p>Sign-in is simulated. No Google account, real student details or password needed.</p>
     </aside></section>`;
-  const notice = `<div class="wrap"><strong>Local practice · Fictional accounts only</strong>
-    <p>Data resets on restart. ${clamav ? "ClamAV checks uploads." :
-    'Only the <a href="/sample.txt" download>sample.txt</a> file is allowed. Download it here, then attach it in Messages.'}</p></div>`;
+  const notice = clamav ? "ClamAV checks uploads." :
+    'Only the <a href="/sample.txt" download>sample.txt</a> file is allowed. Download it here, then attach it in Messages.';
   const template = readFileSync(resolve(__dirname, "../public/index.html"), "utf8");
   const shell = clamav ? template : template.replace(/accept="image\/jpeg,[^"]+"/,
     'accept="text/plain" data-hint="Practice mode accepts only the supplied sample.txt."');
   return shell
     .replace(/<section id="login"[\s\S]*?<\/section>/, login)
-    .replace("</header>", "</header>" + notice)
+    .replace('<h1>Messages</h1>', '<h1>Messages</h1><p>' + notice + '</p>')
     .replace("<title>", "<title>Local practice · ");
 }
 
@@ -108,7 +107,6 @@ function practiceApp() {
   const headers = helmet({ referrerPolicy: { policy: "same-origin" }, contentSecurityPolicy: { directives: {
     "upgrade-insecure-requests": null, "frame-ancestors": ["'none'"], "form-action": ["'self'"]
   } } });
-  app.get(["/", "/index.html"], headers, (_req, res) => res.send(html));
   app.get("/sample.txt", headers, (_req, res) => res.attachment("sample.txt").send(sample));
 
   app.post("/auth/start", rateLimit({ windowMs: 60000, limit: 15, legacyHeaders: false }),
@@ -128,7 +126,7 @@ function practiceApp() {
     });
   app.use(createApp({
     // All three practice sessions share one loopback IP. Per-account send limits still apply.
-    ...provider, rateLimitPerMinute: 300, isDatabaseReady: () => mongoose.connection.readyState === 1,
+    ...provider, practiceHtml: html, rateLimitPerMinute: 300, isDatabaseReady: () => mongoose.connection.readyState === 1,
     scan: clamav ? scanWithClamAV : sampleOnly, log: () => {}
   }));
   return app;
@@ -169,7 +167,7 @@ async function run() {
   }
   server = practiceApp().listen(4000, "127.0.0.1");
   await once(server, "listening");
-  console.log("Open " + origin + " in two separate browser profiles. Ctrl+C stops the lab.");
+  console.log("Open " + origin + " in two separate browser profiles. Select Sign in, then Campus Hub. Ctrl+C stops the lab.");
   console.log(clamav ? "ClamAV is connected." : "Only the supplied sample.txt is accepted. No malware scanner is running.");
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
