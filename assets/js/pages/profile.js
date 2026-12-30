@@ -1,4 +1,4 @@
-/** Profile detail page: View Profile + Connect / Message / Call (demo) */
+/** Profile detail page: Member details and direct chat (demo) */
 CC.page("people", function () {
   "use strict";
   var u = CC.utils, ui = CC.ui, C = CC.components, esc = u.escapeHtml, icon = CC.icon;
@@ -35,7 +35,6 @@ CC.page("people", function () {
       }).slice(0, 4);
 
       function render() {
-        var conn = CC.activity.connection(p.id);
         root.setAttribute("aria-busy", "false");
         root.innerHTML =
           '<section class="profile-hero">' +
@@ -49,7 +48,7 @@ CC.page("people", function () {
                   "<h1>" + esc(p.name) + ui.verificationBadge(p.verification, true) + "</h1>" +
                   "<p>" + esc(p.headline) + "</p>" +
                   '<div class="badge-row mt-1">' + ui.roleBadge(p.role) + ui.verificationBadge(p.verification) +
-                    (p.callAvailable ? '<span class="badge badge--accent">' + icon("phone") + "Open to calls</span>" : "") + "</div>" +
+                    "</div>" +
                   '<div class="profile-head__meta">' +
                     "<span>" + icon("graduation") + esc(u.lookup("departments", p.department)) + "</span>" +
                     "<span>" + icon("calendar") + "Batch of " + p.batch + "</span>" +
@@ -58,9 +57,7 @@ CC.page("people", function () {
                   "</div>" +
                 "</div>" +
                 '<div class="profile-actions">' +
-                  C.connectButton(p) +
-                  '<button type="button" class="btn btn--outline" data-action="message" data-id="' + p.id + '">' + icon("message") + "Message</button>" +
-                  '<button type="button" class="btn btn--outline" data-action="call" data-id="' + p.id + '">' + icon("phone") + "Request call</button>" +
+                  C.messageLink(p) +
                   '<button type="button" class="btn btn--ghost btn--icon" id="share-profile" aria-label="Share profile">' + icon("share") + "</button>" +
                 "</div>" +
               "</div>" +
@@ -103,7 +100,7 @@ CC.page("people", function () {
 
               "<aside>" +
                 '<div class="panel"><h2>Contact</h2><ul class="info-list">' +
-                  "<li>" + icon("mail") + "<div><span>Email</span>" + esc(p.email) + "</div></li>" +
+                  "<li>" + icon("message") + "<div>Phone and email stay private. Use Message to chat directly.</div></li>" +
                   (p.company ? "<li>" + icon("building") + "<div><span>Company</span>" + esc(p.company) + "</div></li>" : "") +
                 "</ul>" +
                 '<div class="btn-row mt-2">' +
@@ -117,7 +114,6 @@ CC.page("people", function () {
                   "<div><strong>" + myRes.length + "</strong><span>Resources</span></div>" +
                 "</div></div>" +
 
-                (conn ? '<div class="panel"><p class="notice notice--warning">' + icon("clock") + "<span>Connection request pending since " + u.timeAgo(conn.at) + ". Reason: " + esc(conn.reason || "—") + ".</span></p></div>" : "") +
 
                 (similar.length ? '<div class="panel"><h2>Similar profiles</h2><ul class="list-rows">' + similar.map(function (s) {
                   return "<li>" + ui.avatar(s, "md") + '<div><strong><a href="profile.html?id=' + s.id + '">' + esc(s.name) + "</a>" + ui.verificationBadge(s.verification, true) + "</strong><span>" + esc(s.headline) + "</span></div></li>";
@@ -168,7 +164,6 @@ CC.page("people", function () {
       }
 
       render();
-      document.addEventListener("cc:connection", render);
     })
     .catch(function (err) {
       console.error(err);

@@ -43,8 +43,8 @@
         <section class="messages-chat" aria-label="Selected conversation">
           <div id="messages-empty" class="messages-empty"><div class="messages-empty__icon">✉</div><h2>Your campus conversations, all in one place</h2><p>Select a conversation to continue, or start a new demo chat.</p><button type="button" class="btn btn--primary" id="messages-empty-new">Start a conversation</button></div>
           <div id="messages-active" class="messages-active" hidden>
-            <header class="messages-chat__header"><button type="button" class="messages-back" id="messages-back" aria-label="Back to conversations">←</button><div id="messages-person-avatar" class="messages-avatar"></div><div class="messages-chat__identity"><strong id="messages-person-name"></strong><span id="messages-person-meta"></span></div><button type="button" class="icon-btn messages-more" aria-label="More conversation options" title="Demo options">•••</button></header>
-            <div class="messages-demo-warning">Demo mode · Messages are not delivered to real students.</div>
+            <header class="messages-chat__header"><button type="button" class="messages-back" id="messages-back" aria-label="Back to conversations">←</button><div id="messages-person-avatar" class="messages-avatar"></div><div class="messages-chat__identity"><strong id="messages-person-name"></strong><span id="messages-person-meta"></span></div><button type="button" class="btn btn--outline btn--sm" id="messages-block">Block</button></header>
+            <div class="messages-demo-warning">Fictional chat · Do not enter personal information.</div>
             <div id="messages-thread" class="messages-thread" aria-live="polite"></div>
             <form id="messages-compose" class="messages-compose"><label class="sr-only" for="messages-input">Write a message</label><textarea id="messages-input" rows="1" maxlength="1000" placeholder="Write a message..." required></textarea><button class="btn btn--primary" type="submit" aria-label="Send message">Send <span aria-hidden="true">➤</span></button></form>
             <p class="messages-compose-hint">Enter to send · Shift + Enter for a new line</p>

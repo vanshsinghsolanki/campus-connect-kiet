@@ -85,7 +85,7 @@ Instead of depending entirely on scattered messages, informal groups and word of
 **One campus community. Multiple ways to grow.**
 
 - Find seniors and alumni by department, batch, skills and verification status.
-- Explore profile information and try the connect, message and call-request experiences.
+- Open a profile and choose Message to start a direct demo conversation.
 - Discover internships, jobs, hackathons and certifications.
 - Browse learning resources such as notes, roadmaps, courses and question papers.
 - Explore campus events and try the registration and calendar experiences.
@@ -134,7 +134,7 @@ The following features are implemented as **Phase 1 frontend experiences**. Acti
 </tr>
 <tr>
 <td><strong>🪪 Member profiles</strong></td>
-<td>Profile details with About, Experience, Skills and Activity tabs, plus demo Connect, Message and Request a Call interactions.</td>
+<td>Profile details with About, Experience, Skills and Activity tabs, plus direct demo messages and blocking.</td>
 </tr>
 <tr>
 <td><strong>Public preview</strong></td>
@@ -154,7 +154,7 @@ The following features are implemented as **Phase 1 frontend experiences**. Acti
 </tr>
 <tr>
 <td><strong>🧑‍💻 My Profile dashboard</strong></td>
-<td>Profile photo, completion meter, connections, saved items, activity and settings in a dashboard-style experience.</td>
+<td>Profile photo, completion meter, chats, saved items, activity and settings in a dashboard-style experience.</td>
 </tr>
 <tr>
 <td><strong>🎨 Interface & accessibility</strong></td>
@@ -224,7 +224,7 @@ flowchart TD
     C --> F[Explore resources]
     C --> G[View campus events]
     D --> H[Open a member profile]
-    H --> I[Try Connect, Message or Call]
+    H --> I[Message directly or block]
     E --> J[View opportunity and try Apply]
     F --> K[Open a learning resource]
     G --> L[View event and try Register]
@@ -285,7 +285,7 @@ flowchart TB
 | Data | Static browser fixtures and a separate MongoDB directory | Review performance before rollout |
 | Backend | Node.js, Express 5 and Mongoose | College deployment |
 | Authentication | KIET Google sign-in and staff approval in the portal | Test live institutional sign-in |
-| File storage | Local browser interaction only | Private authorized uploads |
+| File storage | Optional scanned chat attachments in MongoDB | Validate scanning and storage capacity with KIET |
 | Version control | Git and GitHub | Git and GitHub |
 | Hosting | GitHub Pages deployment target | Vercel, Render or Railway may be evaluated |
 
@@ -408,7 +408,7 @@ You can also open `index.html` directly in a browser. A local HTTP server is rec
 | Demo item | How to try it |
 |---|---|
 | Explore profiles | Open **Campus Hub** and use the search and filters. |
-| Profile interactions | Open a profile and try Connect, Message or Request a Call. |
+| Profile interactions | Open a profile, choose Message, then try Block and Unblock. |
 | Public preview | Choose **Open demo** and **Open sample profile**. |
 | College access | Read the verification guide. The public demo cannot enroll students. |
 | Events | Open an event and try Register or Add to Calendar. |
@@ -426,7 +426,7 @@ The [backend roadmap](docs/BACKEND_ROADMAP.md) breaks the second stage of the pr
 flowchart LR
     A["Phase 1<br/>Frontend prototype"] --> B["Phase 2<br/>Backend & database"]
     B --> C["Authentication<br/>& file storage"]
-    C --> D["Persistent connections<br/>& messaging"]
+    C --> D["Private messaging<br/>& blocking"]
     D --> E["Notifications<br/>& admin tools"]
 ```
 
@@ -436,7 +436,8 @@ flowchart LR
 - [x] Add KIET Google sign-in and staff approval, suspension and renewal.
 - [x] Test the directory and admission rules with local MongoDB and a simulated provider.
 - [ ] Verify live college sign-in in an approved test environment.
-- [ ] Persist connection requests and user activity.
+- [x] Allow college-verified alumni to publish mentor profiles and reply privately.
+- [x] Send direct messages, block or unblock a member and authorize private downloads.
 - [ ] Build real-time messaging and notifications.
 - [ ] Extend the staff dashboard to content moderation.
 - [ ] Allow authorised users to publish opportunities and resources.
@@ -450,11 +451,11 @@ flowchart LR
 
 ## 🔒 Scope & limitations
 
-Transparency matters: the current build is a frontend prototype intended to demonstrate the product concept and user experience.
+The public preview and the private portal are separate applications.
 
-- **College portal** requires a KIET-managed client, staff reviewer IDs, an isolated database and HTTPS hosting. It supports enrollment review and an opt-in directory. See [security limits](docs/SECURITY.md).
+- **College portal** requires a KIET-managed client, staff reviewer IDs, an isolated database and HTTPS hosting. It supports enrollment review, optional verified mentors, published listings and private direct messages. See [security limits](docs/SECURITY.md).
 - **Public demo** uses fictional data in `assets/js/data.js`. Anyone with the URL can view these samples.
-- **No server-side messaging:** connect, message, call-request, apply and event-registration actions are demo interactions.
+- **Campus Messages** in the preview stays in the browser. Portal messaging uses server sessions. File uploads remain off until a private scanner is configured.
 - **Browser-local state:** demo activity is stored in `localStorage` and is limited to the current browser environment.
 - **Sample content:** profile names, biographies, images and listings are demonstration content, not a live institutional directory.
 

@@ -82,7 +82,6 @@ CC.page(["people", "campus-hub"], function () {
       }
     });
 
-    document.addEventListener("cc:connection", function () { listing.refresh(); });
     document.addEventListener("cc:saved", function () { if (listing.state().saved.length) listing.refresh(); });
   });
 });

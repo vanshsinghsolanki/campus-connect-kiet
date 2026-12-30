@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Campus Connect · KIET</title>
   <link rel="stylesheet" href="/portal.css">
+  <script src="/messages.js" defer></script>
   <script src="/portal.js" defer></script>
 </head>
 <body>
@@ -27,6 +28,16 @@
         <form action="/auth/start" method="post">
           <button id="signin" disabled>College sign-in</button>
         </form>
+        <details id="alumni-login" hidden>
+          <summary>Alumni mentor sign-in</summary>
+          <p>Have KIET staff check your identity and degree against college records. They will give you a private invitation. No document upload is needed here.</p>
+          <form action="/auth/alumni/start" method="post" autocomplete="off">
+            <label>Invitation code · first visit only
+              <input name="code" maxlength="32" pattern="[A-Za-z0-9_\-]{32}" autocomplete="off" spellcheck="false" placeholder="Leave blank on return visits">
+            </label>
+            <button class="quiet">Continue with personal Gmail</button>
+          </form>
+        </details>
         <p id="setup" hidden>College sign-in is awaiting configuration. Access is closed.</p>
       </div>
       <aside class="panel">
@@ -39,25 +50,33 @@
       </aside>
     </section>
     <section id="waiting" class="panel narrow" hidden>
-      <p class="eyebrow">Student access</p>
+      <p class="eyebrow">Member access</p>
       <h1 id="status"></h1>
       <p id="explain"></p>
       <a href="/">Check status</a>
     </section>
+    <nav id="member-nav" aria-label="Member tools" hidden>
+      <button id="open-hub" aria-pressed="true">Campus Hub</button>
+      <button id="open-inbox" aria-pressed="false">Messages</button>
+    </nav>
     <section id="student" hidden>
       <p class="eyebrow">Campus Hub</p>
-      <h1>Explore members</h1>
+      <h1 id="hub-title">Explore members</h1>
       <p id="greeting"></p>
       <details class="panel">
         <summary id="visibility">My directory listing</summary>
         <form id="profile">
-          <p>Other approved students will see your name, course, graduation year, headline and skills. Keep phone numbers and private details out of your profile.</p>
-          <p>Your course and graduation year come from your verified KIET address.</p>
+          <p>Approved students can read your published listing and message you directly. Keep contact details out of your profile. Hiding the listing leaves existing chats open.</p>
+          <p id="origin-info">Your course and graduation year come from your verified KIET address.</p>
+          <label id="advice" hidden>Guidance for students
+            <textarea name="guidance" rows="4" maxlength="800" placeholder="What helped you get your first internship? What would you do differently?"></textarea>
+          </label>
           <label>Headline <input name="headline" required maxlength="120" placeholder="Looking for a web project team"></label>
           <label>Skills, separated by commas <input name="skills" maxlength="420" placeholder="Java, Python, CSS"></label>
           <div class="actions"><button>Publish to students</button><button id="hide" type="button" class="quiet" hidden>Hide my listing</button></div>
         </form>
       </details>
+      <label id="mentor-filter" hidden><input id="mentors-only" type="checkbox"> Alumni mentors only</label>
       <form id="search" class="bar">
         <input name="q" type="search" aria-label="Search members" maxlength="120" placeholder="Search by name, department or skill">
         <button>Search</button>
@@ -65,11 +84,30 @@
     </section>
     <section id="review" hidden>
       <p class="eyebrow">College administration</p>
-      <h1>Student verification</h1>
-      <p>Match the college account to the current enrollment roster. Each approval lasts 120 days. Every decision signs the student out.</p>
+      <h1>Member verification</h1>
+      <details class="panel" id="invite-panel" hidden>
+        <summary>Invite a verified graduate</summary>
+        <p>Use the college’s official records and a separate identity check. Do not collect degree scans or ID numbers here.</p>
+        <form id="invite" autocomplete="off">
+          <label>Name on college record<input name="graduate" maxlength="100" required></label>
+          <label>Personal Gmail<input type="email" name="email" required placeholder="Graduate’s own Gmail account"></label>
+          <label>Course code<input name="course" required maxlength="12" placeholder="MCA"></label>
+          <label>Graduation year<input name="year" type="number" required min="1900"></label>
+          <label><input name="degree" type="checkbox" required> I verified this degree against KIET records.</label>
+          <label><input name="identity" type="checkbox" required> I verified this person and their Gmail address.</label>
+          <button>Create invitation</button>
+        </form>
+        <div id="invitation" hidden>
+          <p>Give this code privately to the verified graduate. It works once within 48 hours and cannot be retrieved.</p>
+          <code id="invite-code"></code>
+          <button id="dismiss-code" class="quiet">Dismiss code</button>
+        </div>
+      </details>
+      <p>Verify student enrollment or the graduate’s identity and degree. Access lasts 120 days. Decisions end previous sessions.</p>
       <label>Review queue
         <select id="queue">
-          <option value="pending">Pending approval</option>
+          <option id="open-invites" value="invitations" hidden>Unused alumni invitations</option>
+          <option value="pending" selected>Pending approval</option>
           <option value="approved">Approved and expired</option>
           <option value="suspended">Suspended</option>
           <option value="rejected">Rejected</option>
@@ -80,6 +118,42 @@
       <p id="count" role="status"></p>
       <div id="cards"></div>
       <div class="actions" id="pages"><button class="quiet" id="previous">Previous</button><button class="quiet" id="next">Next</button></div>
+    </section>
+    <section id="inbox" hidden>
+      <h1>Messages</h1>
+      <div class="mailbox panel">
+        <aside id="threads" aria-label="Conversations">
+          <h2>Conversations</h2>
+          <div id="contacts"></div>
+          <details id="blocked-panel" hidden>
+            <summary>Blocked members</summary>
+            <div id="blocked"></div>
+          </details>
+        </aside>
+        <div id="welcome-chat"><h2>Start a conversation</h2><p id="chat-hint">Choose a conversation or select Message on a profile in Campus Hub.</p></div>
+        <div id="thread" hidden>
+          <div class="bar">
+            <button class="quiet" id="back-to-list" aria-label="Back to conversations">←</button>
+            <h2 id="chat-name"></h2>
+            <button class="danger" id="block">Block</button>
+          </div>
+          <div id="history">
+            <button class="quiet" id="older" hidden>Earlier messages</button>
+            <div id="bubbles" role="log" aria-label="Messages"></div>
+          </div>
+          <form id="composer">
+            <textarea aria-label="Write a message" rows="2" maxlength="2000" placeholder="Write a message…"></textarea>
+            <div class="bar">
+              <button type="button" id="attach" class="quiet">Attach file</button>
+              <input type="file" id="file" hidden accept="image/jpeg,image/png,video/mp4,application/pdf,text/plain">
+              <button id="send">Send</button>
+            </div>
+            <p id="attachment-info" role="status"></p>
+            <small>Sending shares your name and role, even with a hidden profile. Only exchange contact details by mutual agreement. Messages expire in 30 days. Recipients can save files.</small>
+          </form>
+        </div>
+      </div>
+      <p id="chat-status" role="status"></p>
     </section>
   </main>
   <footer class="wrap">KIET · Campus Connect &nbsp; / &nbsp; Sign out before leaving a shared device.</footer>

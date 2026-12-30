@@ -4,7 +4,7 @@ CC.page("coming-soon", function () {
   var u = CC.utils, ui = CC.ui;
   var FEATURES = {
     "password-reset": ["Password reset", "Secure password reset via email arrives with real authentication (Firebase Auth) in Phase 2. For the demo, any password works on the login page."],
-    "messaging": ["Real-time messaging", "Chat with your connections in real time. The current messaging window is a front-end demo."],
+    "messaging": ["Real-time messaging", "Message other approved members directly. The current messaging window is a front-end demo."],
     "admin": ["Admin dashboard", "Campus admins will review verification requests and moderate content."],
     "notifications": ["Notifications", "Get notified when someone accepts your request, replies, or posts a new opportunity."]
   };

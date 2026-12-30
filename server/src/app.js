@@ -10,18 +10,23 @@ const { createProfilesRouter } = require("./routes/profiles");
 const myProfile = require("./routes/my-profile");
 const { reviewRoutes } = require("./routes/reviews");
 const { accessRoutes, showSession } = require("./routes/access");
-const { sessions, requireReviewer, requireStudent } = require("./auth/sessions");
+const { chats } = require("./routes/chats");
+const { invitations } = require("./routes/alumni");
+const { sessions, requireMember, requireReviewer, requireStudent } = require("./auth/sessions");
 const { ApiError, handleError, requestLog } = require("./http");
 
 function createApp({
   isDatabaseReady = () => false,
   identity = null,
   client = null,
+  alumniClient = null,
+  scan = null,
   allowedOrigins = [],
   rateLimitPerMinute = 100,
   log = console.log
 } = {}) {
   const app = express();
+  app.locals.alumniEnabled = !!alumniClient;
   app.disable("x-powered-by");
   app.use(requestLog(log));
   app.use(helmet({
@@ -69,12 +74,13 @@ function createApp({
   app.get(["/login.html", "/register.html", "/verify.html", "/campus-hub.html", "/my-profile.html",
     "/messages.html", "/profile.html", "/opportunities.html", "/events.html", "/resources.html"],
   (_req, res) => res.redirect(303, "/"));
-  app.get("/api/v1/provider", (_req, res) => res.json({ provider: identity ? "google" : null }));
+  app.get("/api/v1/provider", (_req, res) => res.json({ provider: identity ? "google" : null, alumni: !!alumniClient }));
 
   app.use(["/auth", "/api/v1"], requireDatabase);
   app.use("/api/v1", (req, _res, next) => {
+    const upload = /^\/chats\/[a-f0-9-]{36}\/files$/.test(req.path) && req.is("application/octet-stream");
     if (!["GET", "HEAD"].includes(req.method) &&
-        (!identity || req.get("origin") !== identity.origin || !req.is("application/json") ||
+        (!identity || req.get("origin") !== identity.origin || (!upload && !req.is("application/json")) ||
          req.get("X-Campus-Request") !== "1")) {
       throw new ApiError(403, "INVALID_REQUEST", "Use the college portal to submit changes.");
     }
@@ -82,14 +88,16 @@ function createApp({
   });
   if (identity && client) {
     const auth = sessions(identity);
-    app.use(accessRoutes(identity, client, auth));
+    app.use(accessRoutes(identity, client, auth, alumniClient));
     app.use("/api/v1", auth.authenticate);
     app.get("/api/v1/session", showSession);
     app.use("/api/v1/reviews", requireReviewer, reviewRoutes());
-    app.use("/api/v1/me/profile", requireStudent, myProfile);
+    if (alumniClient) app.use("/api/v1/alumni-invites", requireReviewer, invitations());
+    app.use("/api/v1/chats", requireMember, chats(scan, auth.refresh));
+    app.use("/api/v1/me/profile", requireMember, myProfile);
     app.use("/api/v1/profiles", requireStudent, createProfilesRouter(Profile));
   } else {
-    app.use(["/auth", "/api/v1/profiles", "/api/v1/session", "/api/v1/reviews", "/api/v1/me"],
+    app.use(["/auth", "/api/v1/profiles", "/api/v1/session", "/api/v1/reviews", "/api/v1/me", "/api/v1/chats", "/api/v1/alumni-invites"],
       () => { throw new ApiError(503, "SIGN_IN_DISABLED", "College sign-in has not been configured."); });
   }
   app.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "Route not found.")));

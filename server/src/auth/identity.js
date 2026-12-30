@@ -1,5 +1,6 @@
 "use strict";
 
+const { hasContact } = require("../privacy");
 const oidc = require("openid-client");
 const { ApiError } = require("../http");
 
@@ -28,7 +29,7 @@ function collegeIdentity(settings, claims) {
   const reviewer = reviewers.includes(subject);
   if (reviewer && /^\d{4}/.test(parts[0])) throw denied();
   if (!reviewer) studentDetails(email);
-  if (typeof claims.name !== "string" || !claims.name.trim()) throw denied();
+  if (typeof claims.name !== "string" || !claims.name.trim() || hasContact(claims.name)) throw denied();
   return { subject, reviewer, email, name: claims.name.trim().slice(0, 100) };
 }
 
@@ -39,7 +40,7 @@ async function discover(settings) {
   return client;
 }
 
-async function startLogin(client, settings) {
+async function startLogin(client, settings, alumniLogin = false) {
   const state = oidc.randomState();
   const nonce = oidc.randomNonce();
   const verifier = oidc.randomPKCECodeVerifier();
@@ -48,7 +49,7 @@ async function startLogin(client, settings) {
     scope: "openid email profile", prompt: "select_account",
     state, nonce, code_challenge_method: "S256",
     code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
-    hd: settings.domain
+    ...(alumniLogin ? {} : { hd: settings.domain })
   });
   return { url, state, nonce, verifier };
 }
@@ -64,7 +65,7 @@ async function finishLogin(client, settings, flow, search) {
   } catch {
     throw denied();
   }
-  return collegeIdentity(settings, tokens.claims());
+  return tokens.claims();
 }
 
 module.exports = { discover, startLogin, finishLogin, collegeIdentity, studentDetails, CALLBACK };

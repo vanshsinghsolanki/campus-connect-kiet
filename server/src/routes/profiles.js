@@ -1,13 +1,14 @@
 "use strict";
 
 const express = require("express");
+const { Chat } = require("../models/chat");
 const { ApiError } = require("../http");
 
 const PAGE_DEFAULT = 1;
 const LIMIT_DEFAULT = 20;
 const LIMIT_MAX = 50;
 const ALLOWED_QUERY_KEYS = new Set(["q", "department", "role", "verification", "batch", "skill", "page", "limit"]);
-const PUBLIC_FIELDS = ["id", "name", "role", "department", "batch", "verification", "headline", "skills"];
+const PUBLIC_FIELDS = ["id", "name", "role", "department", "batch", "verification", "headline", "skills", "guidance"];
 
 function oneString(query, key) {
   const value = query[key];
@@ -91,19 +92,27 @@ function toPublicProfile(profile) {
 }
 
 // The lookup also hides old listings immediately when eligibility is withdrawn or expires.
-function visibleProfiles(filter) {
+function visibleProfiles(filter, alumniEnabled) {
   return [
     { $match: { ...filter, published: true } },
+    ...(!alumniEnabled ? [{ $match: { role: "student" } }] : []),
     { $lookup: {
       from: "memberships", localField: "id", foreignField: "profileId", as: "owner",
       pipeline: [
         { $match: { status: "approved", validUntil: { $gt: new Date() } } },
-        { $project: { _id: 0, profileId: 1 } }
+        { $project: { _id: 0, kind: 1, profileId: 1 } }
       ]
     } },
-    { $match: { "owner.0": { $exists: true } } },
+    { $match: { "owner.0": { $exists: true }, $expr: {
+      $eq: ["$role", { $ifNull: [{ $first: "$owner.kind" }, "student"] }]
+    } } },
     { $project: { _id: 0, ...Object.fromEntries(PUBLIC_FIELDS.map(key => [key, 1])) } }
   ];
+}
+
+async function blockedIds(me) {
+  const chats = await Chat.find({ members: me, "blockedBy.0": { $exists: true } }).select("members").lean();
+  return chats.map(chat => chat.members.find(id => id !== me));
 }
 
 function createProfilesRouter(ProfileModel) {
@@ -111,8 +120,9 @@ function createProfilesRouter(ProfileModel) {
 
   router.get("/", async (req, res) => {
     const { filter, page, limit } = parseListQuery(req.query);
+    filter.id = { $nin: await blockedIds(req.member.profileId) };
     const [result] = await ProfileModel.aggregate([
-      ...visibleProfiles(filter),
+      ...visibleProfiles(filter, req.app.locals.alumniEnabled),
       { $facet: {
         rows: [{ $sort: { name: 1, id: 1 } }, { $skip: (page - 1) * limit }, { $limit: limit }],
         count: [{ $count: "total" }]
@@ -129,7 +139,8 @@ function createProfilesRouter(ProfileModel) {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(req.params.id)) {
       throw new ApiError(400, "INVALID_ID", "Profile id has an invalid format.");
     }
-    const [profile] = await ProfileModel.aggregate(visibleProfiles({ id: req.params.id }));
+    const blocked = await blockedIds(req.member.profileId);
+    const [profile] = await ProfileModel.aggregate(visibleProfiles({ id: { $eq: req.params.id, $nin: blocked } }, req.app.locals.alumniEnabled));
     if (!profile) throw new ApiError(404, "PROFILE_NOT_FOUND", "Profile not found.");
     res.json({ data: toPublicProfile(profile) });
   });

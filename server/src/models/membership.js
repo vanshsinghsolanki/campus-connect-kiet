@@ -6,6 +6,9 @@ const { randomUUID } = require("node:crypto");
 // Private enrollment record. Its random profileId is the only link to the directory.
 const schema = new mongoose.Schema({
   _id: String, // stable Google subject
+  kind: { type: String, enum: ["student", "alumni"], default: "student", immutable: true },
+  course: String,
+  year: Number,
   profileId: { type: String, default: () => randomUUID(), unique: true, immutable: true },
   email: { type: String, required: true },
   name: { type: String, required: true },

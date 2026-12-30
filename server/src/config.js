@@ -34,10 +34,12 @@ function loadConfig(env = process.env) {
     }
   }
 
+  if (env.FILE_SCANNER && env.FILE_SCANNER !== "clamav") throw new ConfigError("Set FILE_SCANNER to clamav or leave it blank.");
   const identity = identitySettings(env, environment === "production", ConfigError);
   if (identity && !allowedOrigins.includes(identity.origin)) allowedOrigins.push(identity.origin);
   return Object.freeze({
     identity,
+    scanFiles: env.FILE_SCANNER === "clamav",
     environment,
     port: integer(env.PORT, "PORT", 4000, 65535),
     rateLimitPerMinute: integer(env.RATE_LIMIT_PER_MINUTE, "RATE_LIMIT_PER_MINUTE", 100, 100000),

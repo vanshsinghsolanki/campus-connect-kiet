@@ -1,11 +1,11 @@
-/** My Profile (demo dashboard): profile, completion, connections, saved items, activity, settings. */
+/** My Profile (demo dashboard): profile, completion, messages, saved items, activity, settings. */
 CC.page("my-profile", function () {
   "use strict";
   if (!CC.layout.requireAuth()) return;
 
   var u = CC.utils, ui = CC.ui, C = CC.components, esc = u.escapeHtml, icon = CC.icon, api = CC.api;
   var root = u.$("#me-root");
-  var TABS = ["overview", "connections", "saved", "activity", "settings"];
+  var TABS = ["overview", "saved", "activity", "settings"];
   var active = TABS.indexOf(location.hash.slice(1)) > -1 ? location.hash.slice(1) : "overview";
 
   function completion(me) {
@@ -29,9 +29,7 @@ CC.page("my-profile", function () {
     var me = CC.auth.current();
     if (!me) { window.location.replace("login.html"); return; }
     var comp = completion(me);
-    var conns = CC.activity.connections();
-    var connIds = Object.keys(conns);
-    var threads = Object.keys(CC.store.get("messages", {}));
+    var threads = CC.store.get("messages:frontend-demo:v1", []);
     var saved = {
       opportunities: CC.activity.saved("opportunities").map(api.opportunities.peek).filter(Boolean),
       resources: CC.activity.saved("resources").map(api.resources.peek).filter(Boolean),
@@ -40,7 +38,6 @@ CC.page("my-profile", function () {
     var savedCount = saved.opportunities.length + saved.resources.length + saved.events.length;
     var apps = CC.activity.list("applications").map(api.opportunities.peek).filter(Boolean);
     var regs = CC.activity.list("eventRegs").map(api.events.peek).filter(Boolean);
-    var calls = CC.activity.calls();
     var theme = CC.store.get("theme", "system");
 
     document.title = me.name + " (My Profile) · Campus Connect";
@@ -73,8 +70,8 @@ CC.page("my-profile", function () {
 
       '<div class="container"><div class="profile-layout"><div>' +
         '<div class="tabs" role="tablist" aria-label="My profile sections">' +
-          tab("overview", "Overview") + tab("connections", "Connections", connIds.length) + tab("saved", "Saved", savedCount) +
-          tab("activity", "Activity", apps.length + regs.length + calls.length) + tab("settings", "Settings") +
+          tab("overview", "Overview") + tab("saved", "Saved", savedCount) +
+          tab("activity", "Activity", apps.length + regs.length) + tab("settings", "Settings") +
         "</div>" +
 
         panel("overview",
@@ -86,27 +83,6 @@ CC.page("my-profile", function () {
             (me.links && me.links.github ? '<a class="btn btn--outline btn--sm" href="' + esc(me.links.github) + '" target="_blank" rel="noopener noreferrer">' + icon("github") + "GitHub</a>" : "") +
             (!me.links || !(me.links.linkedin || me.links.github) ? '<p class="muted">No links added.</p>' : "") +
           "</div></div>"
-        ) +
-
-        panel("connections",
-          '<div class="panel"><h2>Sent requests <span class="badge badge--muted">' + connIds.length + "</span></h2>" +
-          (connIds.length ? '<ul class="list-rows">' + connIds.map(function (id) {
-            var p = api.profiles.peek(id); if (!p) return "";
-            var c = conns[id];
-            return row(ui.avatar(p, "md"), '<a href="profile.html?id=' + p.id + '">' + esc(p.name) + "</a>",
-              "Pending · " + esc(c.reason || "Connect") + " · " + u.timeAgo(c.at),
-              '<button type="button" class="btn btn--outline btn--sm" data-action="message" data-id="' + p.id + '" aria-label="Message ' + esc(p.name) + '">' + icon("message") + '</button><button type="button" class="btn btn--ghost btn--sm" data-action="connect" data-id="' + p.id + '">Withdraw</button>');
-          }).join("") + "</ul>"
-          : ui.empty({ icon: "user-plus", title: "No connection requests yet", text: "Find seniors and alumni who can guide you.", action: '<a class="btn btn--primary" href="campus-hub.html">Explore Campus Hub</a>' })) +
-          "</div>" +
-          '<div class="panel"><h2>Conversations <span class="badge badge--muted">' + threads.length + "</span></h2>" +
-          (threads.length ? '<ul class="list-rows">' + threads.map(function (id) {
-            var p = api.profiles.peek(id); if (!p) return "";
-            var msgs = CC.activity.messages(id); var last = msgs[msgs.length - 1];
-            return row(ui.avatar(p, "md"), esc(p.name), esc(last ? (last.from === "me" ? "You: " : "") + last.text : ""),
-              '<button type="button" class="btn btn--outline btn--sm" data-action="message" data-id="' + p.id + '">Open</button>');
-          }).join("") + "</ul>" : '<p class="muted">No messages yet. Open any profile and tap <strong>Message</strong>.</p>') +
-          "</div>"
         ) +
 
         panel("saved",
@@ -125,12 +101,7 @@ CC.page("my-profile", function () {
           (regs.length ? '<ul class="list-rows">' + regs.map(function (e) {
             return row('<span class="type-tile">' + icon("ticket") + "</span>", '<button type="button" class="link-btn" data-action="view-event" data-id="' + e.id + '">' + esc(e.title) + "</button>", u.formatDate(e.date) + " · " + esc(e.time),
               '<button type="button" class="btn btn--ghost btn--sm" data-ics="' + e.id + '" aria-label="Add ' + esc(e.title) + ' to calendar">' + icon("calendar") + "</button>");
-          }).join("") + "</ul>" : '<p class="muted">No event registrations yet.</p>') + "</div>" +
-          '<div class="panel"><h2>Call requests <span class="badge badge--muted">' + calls.length + "</span></h2>" +
-          (calls.length ? '<ul class="list-rows">' + calls.slice().reverse().map(function (c) {
-            var p = api.profiles.peek(c.profileId) || { id: c.profileId, name: c.name || "Member" };
-            return row(ui.avatar(p, "md"), esc(c.type) + " with " + esc(p.name), u.formatDate(c.date, { day: "numeric", month: "short" }) + " · " + esc(c.slot) + " · " + esc(c.duration) + ' · <span class="badge badge--warning">Awaiting response</span>');
-          }).join("") + "</ul>" : '<p class="muted">No call requests yet.</p>') + "</div>"
+          }).join("") + "</ul>" : '<p class="muted">No event registrations yet.</p>') + "</div>"
         ) +
 
         panel("settings",
@@ -139,7 +110,6 @@ CC.page("my-profile", function () {
               return '<label class="choice-chip"><input type="radio" name="theme-pref" value="' + t + '"' + (theme === t ? " checked" : "") + "><span>" + icon(t === "light" ? "sun" : "moon") + u.capitalize(t) + "</span></label>";
             }).join("") + "</div></div>" +
           '<div class="panel"><h2>Notifications <span class="demo-tag">Demo</span></h2><div class="check-list">' +
-            '<label class="check"><input type="checkbox" checked><span>Email me when someone accepts my request</span></label>' +
             '<label class="check"><input type="checkbox" checked><span>Weekly digest of new opportunities</span></label>' +
             '<label class="check"><input type="checkbox"><span>Event reminders (24 hours before)</span></label>' +
           "</div></div>" +
@@ -159,7 +129,7 @@ CC.page("my-profile", function () {
               (c.ok ? "<s>" + esc(c.label) + "</s>" : c.href ? '<a href="' + c.href + '">' + esc(c.label) + "</a>" : c.photo ? '<label class="link-btn file-btn" style="color:var(--primary-text);cursor:pointer">' + esc(c.label) + '<input type="file" data-photo-input accept="image/jpeg,image/png,image/webp" aria-label="Upload profile photo"></label>' : '<button type="button" class="link-btn" data-edit>' + esc(c.label) + "</button>") + "</div></li>";
           }).join("") + "</ul></div>" +
         '<div class="panel"><h2>Your stats</h2><div class="stat-row">' +
-          "<div><strong>" + connIds.length + "</strong><span>Requests</span></div>" +
+          "<div><strong>" + threads.length + '</strong><span><a href="messages.html">Chats</a></span></div>' +
           "<div><strong>" + savedCount + "</strong><span>Saved</span></div>" +
           "<div><strong>" + (apps.length + regs.length) + "</strong><span>Applied</span></div>" +
         "</div></div>" +
@@ -246,10 +216,10 @@ CC.page("my-profile", function () {
     });
 
     u.$("#reset-demo").addEventListener("click", function () {
-      ui.confirm({ title: "Reset demo activity?", message: "This clears connection requests, messages, saved items, applications, registrations and call requests from this browser.", confirmText: "Reset", danger: true })
+      ui.confirm({ title: "Reset demo activity?", message: "This clears demo messages, saved items, applications and registrations from this browser.", confirmText: "Reset", danger: true })
         .then(function (ok) {
           if (!ok) return;
-          ["connections", "messages", "saved", "applications", "eventRegs", "calls"].forEach(CC.store.remove);
+          ["connections", "messages", "messages:frontend-demo:v1", "saved", "applications", "eventRegs", "calls"].forEach(CC.store.remove);
           ui.toast("Demo activity cleared.", { type: "info" });
           render();
         });
@@ -259,7 +229,7 @@ CC.page("my-profile", function () {
       ui.confirm({ title: "Delete account?", message: "Your demo profile and all activity will be removed from this browser. This cannot be undone.", confirmText: "Delete", danger: true })
         .then(function (ok) {
           if (!ok) return;
-          ["previewUser", "previewSession", "user", "session", "verification", "connections", "messages", "saved", "applications", "eventRegs", "calls", "registerDraft"].forEach(CC.store.remove);
+          ["previewUser", "previewSession", "user", "session", "verification", "connections", "messages", "messages:frontend-demo:v1", "saved", "applications", "eventRegs", "calls", "registerDraft"].forEach(CC.store.remove);
           CC.store.set("flash", { message: "Your demo account has been deleted.", type: "info" });
           window.location.href = "index.html";
         });
@@ -325,5 +295,5 @@ CC.page("my-profile", function () {
   }
 
   render();
-  ["cc:connection", "cc:saved"].forEach(function (ev) { document.addEventListener(ev, render); });
+  document.addEventListener("cc:saved", render);
 });

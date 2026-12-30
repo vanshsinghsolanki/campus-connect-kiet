@@ -6,7 +6,7 @@ const Membership = require("../models/membership");
 const { ApiError } = require("../http");
 
 const digest = token => createHash("sha256").update(token).digest("hex");
-const unauthorized = () => new ApiError(401, "LOGIN_REQUIRED", "Sign in with your college account.");
+const unauthorized = () => new ApiError(401, "LOGIN_REQUIRED", "Sign in again.");
 
 function sessions(settings) {
   const secure = settings.origin.startsWith("https://");
@@ -36,37 +36,47 @@ function sessions(settings) {
     // Single-use flow, including failed callbacks. Do not rely on the timing of TTL cleanup.
     return Session.findOneAndDelete({
       _id: id, expiresAt: { $gt: new Date() },
-      kind: kind === "login" ? "login" : { $in: ["student", "reviewer"] }
+      kind: kind === "login" ? "login" : { $in: ["student", "reviewer", "alumni"] }
     }).lean();
   }
 
-  async function authenticate(req, _res, next) {
+  async function refresh(req) {
     const id = key(req, "session");
     if (!id) throw unauthorized();
     const session = await Session.findOne({
-      _id: id, kind: { $in: ["student", "reviewer"] }, expiresAt: { $gt: new Date() }
+      _id: id, kind: { $in: ["student", "reviewer", "alumni"] }, expiresAt: { $gt: new Date() }
     }).lean();
     if (!session || settings.reviewers.includes(session.subject) !== (session.kind === "reviewer")) throw unauthorized();
     req.identity = session;
-    if (session.kind === "student") {
+    if (session.kind === "alumni" && !settings.alumni) throw unauthorized();
+    if (session.kind !== "reviewer") {
       const member = await Membership.findOne({
         _id: session.subject, revision: session.revision
       }).select("-decisions").lean();
-      if (!member) throw unauthorized();
+      if (!member || (member.kind ?? "student") !== session.kind) throw unauthorized();
       if (member.status === "approved" && !(member.validUntil > new Date())) member.status = "expired";
       req.member = member;
     }
+  }
+
+  async function authenticate(req, _res, next) {
+    await refresh(req);
     next();
   }
 
-  return { issue, remove, authenticate };
+  return { issue, remove, authenticate, refresh };
 }
 
-function requireStudent(req, _res, next) {
+function requireMember(req, _res, next) {
   if (req.member?.status !== "approved") {
-    throw new ApiError(403, "APPROVAL_REQUIRED", "Current student approval required.");
+    throw new ApiError(403, "APPROVAL_REQUIRED", "Current college approval required.");
   }
   next();
+}
+
+function requireStudent(req, res, next) {
+  if (req.identity?.kind !== "student") throw new ApiError(403, "STUDENT_ONLY", "Student access required.");
+  requireMember(req, res, next);
 }
 
 function requireReviewer(req, _res, next) {
@@ -74,4 +84,4 @@ function requireReviewer(req, _res, next) {
   next();
 }
 
-module.exports = { sessions, requireStudent, requireReviewer };
+module.exports = { sessions, requireMember, requireStudent, requireReviewer };

@@ -68,13 +68,4 @@ CC.page("home", function () {
       events.innerHTML = upcoming.length ? upcoming.map(C.eventCard).join("") : ui.empty({ icon: "calendar", title: "No upcoming events" });
     });
   }
-
-  // Keep connect buttons in sync after a request is sent / withdrawn
-  if (memberSections) {
-    document.addEventListener("cc:connection", function () {
-      CC.api.profiles.list().then(function (profiles) {
-        featured.innerHTML = profiles.filter(function (p) { return p.verification === "verified" && p.role !== "student"; }).slice(0, 4).map(C.profileCard).join("");
-      });
-    });
-  }
 });

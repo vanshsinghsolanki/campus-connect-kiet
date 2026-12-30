@@ -67,8 +67,12 @@ test("isolated MongoDB, Google token validation and college approval", {
   });
   const origin = "https://campus.example";
   const idp = college(origin);
+  const external = college(origin, true);
   const logs = [];
-  const server = createApp({ ...idp, isDatabaseReady: () => true, rateLimitPerMinute: 300,
+  let scan = async bytes => bytes.toString() !== "scanner down";
+  const setScanner = fn => { scan = fn; };
+  const server = createApp({ ...idp, alumniClient: external.client,
+    scan: bytes => scan(bytes), isDatabaseReady: () => true, rateLimitPerMinute: 500, // All test identities share one loopback IP.
     log: entry => logs.push(entry) }).listen(0, "127.0.0.1");
   t.after(() => new Promise(resolve => server.close(resolve)));
   await once(server, "listening");
@@ -242,6 +246,10 @@ test("isolated MongoDB, Google token validation and college approval", {
     assert.equal((await get("profiles", before)).status, 401);
   });
 
+  await require("../test-support/messaging")({
+    t, read, get, post, origin, request, cookieValue, login, external, reviewer, id, listing, setScanner
+  });
+
   await t.test("logout, expiry, no raw session tokens or private data in request logs", async () => {
     const cookie = await login(student);
     assert.equal((await post("logout", cookie, {})).status, 204);
@@ -250,6 +258,6 @@ test("isolated MongoDB, Google token validation and college approval", {
     assert.equal(rows.includes(reviewer.split("=")[1]), false);
     await Session.updateMany({}, { expiresAt: new Date(0) });
     assert.equal((await get("reviews", reviewer)).status, 401);
-    assert.doesNotMatch(logs.join(""), /@kiet\.edu|cc-session|code=|Example Student|nonce=|state=/i);
+    assert.doesNotMatch(logs.join(""), /@kiet\.edu|gmail|Hello mentor|cc-session|code=|Example Student|nonce=|state=/i);
   });
 });

@@ -50,3 +50,47 @@ footer { border-top: 1px solid var(--line); padding: 1.5rem 0; font-size: .85rem
   .mark { width: 2rem; height: 2rem; font-size: .8rem; }
   #logout { padding-inline: .55rem; }
 }
+
+/* Member access and conversations */
+input[type=checkbox] { margin: 0 .4rem 0 0; display: inline-block; min-height: 0; width: 1rem; height: 1rem; accent-color: var(--blue); }
+details[open] summary { margin-bottom: 1rem; }
+#alumni-login, #mentor-filter, #invite button, #blocked-panel { margin-top: 1.3rem; }
+#invite-panel, #member-nav { margin-bottom: 1.5rem; }
+#invite-code { display: block; padding: .8rem; margin-bottom: 1rem; border-radius: .6rem; background: #eef2ff; overflow-wrap: anywhere; }
+#member-nav { display: flex; gap: .35rem; }
+#member-nav [aria-pressed=false] { background: transparent; color: var(--muted); }
+textarea { display: block; resize: vertical; width: 100%; border: 1px solid #bac5d7; border-radius: .65rem; padding: .7rem; font: inherit; color: var(--ink); }
+label textarea { margin: .25rem 0 1rem; }
+.verified { display: inline-block; color: #10604b; background: #ddf6eb; padding: .2rem .65rem; margin-bottom: .85rem; font-size: .85rem; font-weight: 650; border-radius: 1rem; }
+#cards .actions { margin-top: 1rem; }
+.mailbox { display: grid; grid-template-columns: 30% minmax(0,1fr); padding: 0; min-height: 25rem; overflow: hidden; }
+#threads { padding: 1rem; border-right: 1px solid var(--line); min-width: 0; }
+#contacts button { display: block; width: 100%; background: transparent; color: var(--ink); text-align: left; overflow-wrap: anywhere; }
+#contacts button.selected { background: #eef2ff; color: var(--blue); }
+#contacts small, .bubble small { display: block; font-weight: 400; }
+#blocked button { max-width: 100%; overflow-wrap: anywhere; margin-top: .5rem; }
+#welcome-chat { padding: 2rem; align-self: center; }
+#thread { display: flex; flex-direction: column; min-width: 0; }
+#thread > .bar { padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+#chat-name { margin: 0; font-size: 1.15rem; }
+#history { padding: 1rem; overflow-y: auto; height: clamp(16rem,40vh,32rem); background: #f7f9fd; }
+#bubbles { display: flex; flex-direction: column; gap: .8rem; }
+.bubble { background: white; color: var(--ink); padding: .7rem 1rem; border: 1px solid var(--line); border-radius: 1rem 1rem 1rem .2rem; align-self: flex-start; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.mine { background: var(--blue); color: white; align-self: flex-end; border-radius: 1rem 1rem .2rem 1rem; }
+.bubble small { font-size: .75rem; opacity: .9; }
+.bubble a { color: inherit; font-weight: 600; }
+#composer { border-top: 1px solid var(--line); padding: 1rem; }
+#composer .bar { padding-block: .5rem; }
+#attachment-info, #composer small, #chat-status { font-size: .83rem; color: var(--muted); }
+#attachment-info { margin: 0 0 .45rem; }
+#back-to-list { display: none; }
+@media (max-width:720px) {
+  .mailbox { grid-template-columns: minmax(0,1fr); min-height: auto; }
+  #back-to-list { display: block; }
+  .in-chat #threads { display: none; }
+  #threads { border: 0; }
+  #thread > .bar { gap: .5rem; padding: .75rem; }
+  #chat-name { font-size: 1rem; }
+  #composer { padding: .75rem; }
+  #history { height: clamp(13rem,37vh,22rem); }
+}

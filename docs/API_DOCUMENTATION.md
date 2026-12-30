@@ -1,20 +1,36 @@
 # KIET portal API
 
-Use one origin for the frontend and API. Start sign-in with a same-origin form POST to `/auth/start`. Google returns to `/auth/callback`. A successful callback sets a server-managed session cookie. There is no password, OTP or document-upload endpoint.
+Use one origin for the frontend and API. Start sign-in with a same-origin form POST to `/auth/start`. Google returns to `/auth/callback`. A successful callback sets a server-managed session cookie. Graduates use `POST /auth/alumni/start` with a form-encoded `code` for first enrollment and an empty field on later visits. There is no degree-upload endpoint.
 
-The paths below follow `/api/v1`. For API writes send JSON, the portal Origin and `X-Campus-Request: 1`. Sessions and roles come from the server.
+The paths below follow `/api/v1`. For API writes send JSON (raw bytes for file uploads), the portal Origin and `X-Campus-Request: 1`. Sessions and roles come from the server.
 
 | Route | Who | Behavior |
 | --- | --- | --- |
 | GET /health/live, /health/ready, /provider | Anyone | Process health, database readiness or configured sign-in provider |
-| GET /session | Signed in | Role, time remaining and own student status if applicable |
+| GET /session | Signed in | Role, time remaining and own member status if applicable |
 | POST /logout | Same-origin client | Remove current session and any login attempt |
 | GET /reviews | Reviewer | Filter by status and page. Up to 25 requests with contact and revision fields |
-| POST /reviews/:id | Reviewer | Send action and revision for the selected profile ID. Approve and renew require checkedRoster set to true. Reject and suspend are also supported. |
-| GET /me/profile | Approved student | Own editable fields or null |
-| POST /me/profile | Approved student | Publish with headline, skills and published set to true. Send only published set to false to hide. |
+| POST /reviews/:id | Reviewer | Send action and revision for the selected profile ID. Approval and renewal require checkedRoster for students or checkedDegree for graduates. Reject and suspend are also supported. |
+| GET /me/profile | Approved member | Own editable fields or null |
+| POST /me/profile | Approved member | Publish with headline, skills and published set to true. Graduates must include guidance. Send only published set to false to hide. |
 | GET /profiles | Approved student | Published directory entries with pagination |
 | GET /profiles/:id | Approved student | One published listing or 404 |
+
+## Graduate invitations and direct messages
+
+| Route | Who | Behavior |
+| --- | --- | --- |
+| GET /alumni-invites | Reviewer | Unused invitations, 25 per page |
+| POST /alumni-invites | Reviewer | Send name, personal Gmail email, course, numeric year, checkedDegree and checkedIdentity. Both checks must be true. Returns the code once and the expiry. |
+| POST /alumni-invites/:id/revoke | Reviewer | Invalidate an unused inviteId with an empty object |
+| GET /chats | Approved member | Conversations and own blocks, newest first |
+| GET /chats/:peer | Participant or eligible student starting a conversation | Up to 40 messages in ascending order. Pass the oldest message ID as before for earlier history. |
+| POST /chats/:peer | Same | Send text of 1–2,000 characters. Returns 201. No acceptance step. |
+| POST /chats/:peer/block | Approved member | Send boolean blocked. Either participant can block. A student can also block a listed member before sending. |
+| POST /chats/:peer/files | Eligible sender | Raw application/octet-stream body. JPEG, PNG, MP4 or plain PDF up to 8 MiB, UTF-8 text up to 256 KiB. Requires scanner. |
+| GET /chats/:peer/files/:file | Participant | Private attachment by message ID. Requests after blocking or expiry return 404. |
+
+Use the other member’s random profile ID as `:peer`. Students can start chats from published profiles. Mentors can reply. Only the sender’s session determines authorship. A 403 or 404 closes the chat. File sharing returns 503 if unavailable, 422 for scanner rejection and 413 for a size or storage limit. See [security and retention](SECURITY.md).
 
 ## Directory search
 

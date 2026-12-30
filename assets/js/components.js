@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------
  * CC.components – pure render functions returning HTML strings (cards).
  * CC.actions    – demo interaction flows shown in modals:
- *                 connect, message, call, opportunity view/apply,
+ *                 opportunity view/apply,
  *                 resource view/download, event view/register.
  *
  * Any element with [data-action="..."][data-id="..."] anywhere on a page
@@ -21,13 +21,9 @@
    * ============================================================== */
   var C = (CC.components = {});
 
-  C.connectButton = function (p, size) {
-    var conn = CC.activity.connection(p.id);
-    var sz = size ? " btn--" + size : "";
-    if (conn) {
-      return '<button type="button" class="btn btn--soft' + sz + '" data-action="connect" data-id="' + p.id + '" aria-label="Connection request pending — click to manage">' + icon("clock") + "Pending</button>";
-    }
-    return '<button type="button" class="btn btn--primary' + sz + '" data-action="connect" data-id="' + p.id + '">' + icon("user-plus") + "Connect</button>";
+  C.messageLink = function (p, small) {
+    return '<a class="btn btn--primary' + (small ? ' btn--sm' : '') + '" href="messages.html?to=' +
+      encodeURIComponent(p.id) + '">' + icon("message") + 'Message</a>';
   };
 
   C.profileCard = function (p) {
@@ -45,7 +41,7 @@
       '<div class="card__actions">' +
         '<a class="btn btn--outline btn--sm" href="profile.html?id=' + p.id + '">View profile</a>' +
         saveButton("people", p.id, p.name) +
-        C.connectButton(p, "sm") +
+        C.messageLink(p, true) +
       "</div>" +
     "</article>";
   };
@@ -181,201 +177,10 @@
       "<h3>" + esc(title) + "</h3><p>" + esc(text) + "</p>" + (extra || "") + "</div>";
   }
 
-  function personHeader(p) {
-    return '<div class="person-row">' + ui.avatar(p, "md") +
-      "<div><strong>" + esc(p.name) + "</strong> " + ui.verificationBadge(p.verification, true) +
-      "<span>" + esc(p.headline) + "</span></div></div>";
-  }
-
   /* ================================================================
    * Actions
    * ============================================================== */
   var A = (CC.actions = {});
-
-  /* ---------- Connect ---------- */
-  A.connect = function (p) {
-    var existing = CC.activity.connection(p.id);
-    if (existing) {
-      ui.confirm({
-        title: "Withdraw request?",
-        message: "Your connection request to " + p.name + " is pending (sent " + u.timeAgo(existing.at) + "). Do you want to withdraw it?",
-        confirmText: "Withdraw", danger: true
-      }).then(function (ok) {
-        if (!ok) return;
-        CC.activity.withdrawConnection(p.id);
-        ui.toast("Connection request withdrawn.", { type: "info" });
-        emit("cc:connection", { id: p.id });
-      });
-      return;
-    }
-
-    var reasons = ["Mentorship", "Referral", "Project collaboration", "Career advice", "Just connecting"];
-    ui.modal.open({
-      title: "Connect with " + p.name.split(" ")[0],
-      subtitle: "Add a short note so they know why you're reaching out.",
-      body:
-        personHeader(p) +
-        '<form id="connect-form" class="form" novalidate>' +
-          '<fieldset class="field"><legend class="field__label">Reason for connecting</legend><div class="choice-chips">' +
-            reasons.map(function (r, i) {
-              return '<label class="choice-chip"><input type="radio" name="reason" value="' + esc(r) + '"' + (i === 0 ? " checked" : "") + "><span>" + esc(r) + "</span></label>";
-            }).join("") +
-          "</div></fieldset>" +
-          '<div class="field"><label class="field__label" for="connect-note">Personal note <span class="optional">(optional)</span></label>' +
-            '<textarea id="connect-note" name="note" rows="4" maxlength="300" placeholder="Hi ' + esc(p.name.split(" ")[0]) + ", I'm a student in " + esc(currentUser().department || "your department") + ' and would love to learn from your experience…"></textarea>' +
-            '<p class="field__hint"><span data-count>0</span>/300</p></div>' +
-          '<p class="notice notice--info">' + icon("info") + "<span>Demo only: the request is saved in this browser. Real requests arrive in Phase 2.</span></p>" +
-        "</form>",
-      footer: '<button type="button" class="btn btn--ghost" data-close>Cancel</button>' +
-              '<button type="submit" form="connect-form" class="btn btn--primary">' + icon("send") + "Send request</button>",
-      onOpen: function (el, close) {
-        var form = el.querySelector("#connect-form");
-        var note = form.querySelector("#connect-note");
-        var count = form.querySelector("[data-count]");
-        note.addEventListener("input", function () { count.textContent = note.value.length; });
-        form.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var btn = el.querySelector('button[type=submit]');
-          ui.setLoading(btn, true, "Sending…");
-          ui.fakeRequest(700).then(function () {
-            var data = CC.forms.serialize(form);
-            CC.activity.requestConnection(p.id, { reason: data.reason, note: data.note, name: p.name });
-            el.querySelector(".modal__body").innerHTML = successView("Request sent!", p.name + " will see your request once messaging goes live in Phase 2. You can track it on your profile.",
-              '<div class="btn-row"><button type="button" class="btn btn--outline" data-action="message" data-id="' + p.id + '">' + icon("message") + 'Send a message</button></div>');
-            el.querySelector(".modal__footer").innerHTML = '<button type="button" class="btn btn--primary" data-close>Done</button>';
-            emit("cc:connection", { id: p.id });
-          });
-        });
-      }
-    });
-  };
-
-  /* ---------- Message (demo chat) ---------- */
-  A.message = function (p) {
-    if (ui.modal.isOpen()) {
-      ui.modal.closeAll();
-      setTimeout(function () { A.message(p); }, 220);
-      return;
-    }
-    var quick = [
-      "Hi! Could you guide me on preparing for internships?",
-      "Would you be open to reviewing my resume?",
-      "Can we schedule a quick 15-min call?"
-    ];
-    function bubble(m) {
-      return '<div class="bubble bubble--' + (m.from === "me" ? "me" : "them") + '"><p>' + esc(m.text) + "</p><time>" + u.timeAgo(m.at) + "</time></div>";
-    }
-    function thread() {
-      var msgs = CC.activity.messages(p.id);
-      if (!msgs.length) {
-        return '<div class="chat__empty">' + ui.avatar(p, "lg") + "<p>Start a conversation with <strong>" + esc(p.name) + "</strong>.<br>Be specific about what you'd like help with.</p></div>";
-      }
-      return msgs.map(bubble).join("");
-    }
-
-    ui.modal.open({
-      title: p.name,
-      subtitle: p.headline,
-      size: "md",
-      body:
-        '<div class="chat">' +
-          '<p class="notice notice--info">' + icon("info") + "<span>Messaging demo: messages stay in this browser. Real-time chat is planned for Phase 2.</span></p>" +
-          '<div class="chat__thread" aria-live="polite">' + thread() + "</div>" +
-          '<div class="chat__quick" aria-label="Quick messages">' + quick.map(function (q) { return '<button type="button" class="chip chip--btn" data-quick>' + esc(q) + "</button>"; }).join("") + "</div>" +
-          '<form class="chat__composer" id="chat-form">' +
-            '<label for="chat-input" class="sr-only">Message</label>' +
-            '<textarea id="chat-input" rows="1" maxlength="500" placeholder="Write a message…" required></textarea>' +
-            '<button type="submit" class="btn btn--primary btn--icon" aria-label="Send message">' + icon("send") + "</button>" +
-          "</form>" +
-        "</div>",
-      onOpen: function (el) {
-        var threadEl = el.querySelector(".chat__thread");
-        var input = el.querySelector("#chat-input");
-        var form = el.querySelector("#chat-form");
-        var scroll = function () { threadEl.scrollTop = threadEl.scrollHeight; };
-        scroll();
-        input.focus();
-
-        function send(text) {
-          text = text.trim();
-          if (!text) return;
-          CC.activity.addMessage(p.id, { from: "me", text: text });
-          threadEl.innerHTML = thread();
-          input.value = "";
-          input.style.height = "";
-          scroll();
-          var typing = document.createElement("div");
-          typing.className = "bubble bubble--them bubble--typing";
-          typing.innerHTML = "<span></span><span></span><span></span>";
-          setTimeout(function () { threadEl.appendChild(typing); scroll(); }, 400);
-          setTimeout(function () {
-            CC.activity.addMessage(p.id, { from: "them", text: "Thanks for reaching out! (Auto-reply demo) I'll get back to you soon. 🙂" });
-            threadEl.innerHTML = thread();
-            scroll();
-          }, 1600);
-        }
-        form.addEventListener("submit", function (e) { e.preventDefault(); send(input.value); });
-        input.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input.value); }
-        });
-        input.addEventListener("input", function () {
-          input.style.height = "auto";
-          input.style.height = Math.min(input.scrollHeight, 140) + "px";
-        });
-        u.$$("[data-quick]", el).forEach(function (b) {
-          b.addEventListener("click", function () { input.value = b.textContent; input.focus(); });
-        });
-      }
-    });
-  };
-
-  /* ---------- Request a call ---------- */
-  A.call = function (p) {
-    var tomorrow = u.today(); tomorrow.setDate(tomorrow.getDate() + 1);
-    var max = u.today(); max.setDate(max.getDate() + 30);
-    var iso = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-    var slots = ["10:00 AM", "12:30 PM", "4:00 PM", "6:30 PM", "8:00 PM"];
-    ui.modal.open({
-      title: "Request a call",
-      subtitle: "Propose a time. " + p.name.split(" ")[0] + " can accept or suggest another slot.",
-      body:
-        personHeader(p) +
-        (p.callAvailable ? "" : '<p class="notice notice--warning">' + icon("alert") + "<span>" + esc(p.name.split(" ")[0]) + " usually prefers messages first. Your request may take longer to be accepted.</span></p>") +
-        '<form id="call-form" class="form" novalidate>' +
-          '<fieldset class="field"><legend class="field__label">Call type</legend><div class="option-cards option-cards--2">' +
-            '<label class="option-card"><input type="radio" name="type" value="Voice call" checked><span>' + icon("phone") + "<strong>Voice call</strong><small>Phone / audio</small></span></label>" +
-            '<label class="option-card"><input type="radio" name="type" value="Video call"><span>' + icon("video") + "<strong>Video call</strong><small>Google Meet link</small></span></label>" +
-          "</div></fieldset>" +
-          '<div class="form-grid">' +
-            '<div class="field"><label class="field__label" for="call-date">Preferred date</label><input type="date" id="call-date" name="date" required min="' + iso(tomorrow) + '" max="' + iso(max) + '" value="' + iso(tomorrow) + '"></div>' +
-            '<div class="field"><label class="field__label" for="call-duration">Duration</label><select id="call-duration" name="duration"><option>15 minutes</option><option selected>30 minutes</option><option>45 minutes</option></select></div>' +
-          "</div>" +
-          '<fieldset class="field"><legend class="field__label">Time slot</legend><div class="choice-chips">' +
-            slots.map(function (s, i) { return '<label class="choice-chip"><input type="radio" name="slot" value="' + s + '"' + (i === 2 ? " checked" : "") + "><span>" + s + "</span></label>"; }).join("") +
-          "</div></fieldset>" +
-          '<div class="field"><label class="field__label" for="call-topic">What would you like to discuss?</label>' +
-            '<textarea id="call-topic" name="topic" rows="3" required minlength="10" maxlength="400" placeholder="e.g. Guidance on preparing for SDE internships and choosing projects"></textarea></div>' +
-        "</form>",
-      footer: '<button type="button" class="btn btn--ghost" data-close>Cancel</button>' +
-              '<button type="submit" form="call-form" class="btn btn--primary">' + icon("phone") + "Send call request</button>",
-      onOpen: function (el) {
-        var form = CC.forms.enhance(el.querySelector("#call-form"));
-        form.addEventListener("submit", function (e) {
-          e.preventDefault();
-          if (!CC.forms.validate(form)) return;
-          var data = CC.forms.serialize(form);
-          var btn = el.querySelector("button[type=submit]");
-          ui.setLoading(btn, true, "Sending…");
-          ui.fakeRequest(800).then(function () {
-            CC.activity.addCall(Object.assign({ profileId: p.id, name: p.name }, data));
-            el.querySelector(".modal__body").innerHTML = successView("Call requested",
-              data.type + " on " + u.formatDate(data.date, { weekday: "long", day: "numeric", month: "long" }) + " at " + data.slot + " (" + data.duration + "). You'll be notified when " + p.name.split(" ")[0] + " responds (Phase 2).");
-            el.querySelector(".modal__footer").innerHTML = '<button type="button" class="btn btn--primary" data-close>Done</button>';
-          });
-        });
-      }
-    });
-  };
 
   /* ---------- Opportunity detail ---------- */
   A.viewOpportunity = function (o) {
@@ -619,9 +424,6 @@
    * Global delegated click handler for [data-action]
    * ============================================================== */
   var handlers = {
-    "connect": ["profiles", A.connect],
-    "message": ["profiles", A.message],
-    "call": ["profiles", A.call],
     "view-opportunity": ["opportunities", A.viewOpportunity],
     "apply": ["opportunities", A.apply],
     "view-resource": ["resources", A.viewResource],

@@ -10,7 +10,7 @@
  *   CC.api       – data service layer (Promise-based). Phase 2 swaps the
  *                  internals for fetch() calls; pages do not change.
  *   CC.auth      – demo session (UI only — NO real authentication)
- *   CC.activity  – demo user activity (connections, saved items, etc.)
+ *   CC.activity  – demo user activity (saved items, registrations, etc.)
  *   CC.icon      – inline SVG icon set
  *   CC.ui        – toast, modal, avatar, badges, empty/skeleton states
  *   CC.forms     – validation + serialisation
@@ -278,20 +278,6 @@
    * Activity — demo interactions persisted in the browser
    * ============================================================== */
   CC.activity = {
-    connection: function (profileId) { return (CC.store.get("connections", {}))[profileId] || null; },
-    requestConnection: function (profileId, data) {
-      var all = CC.store.get("connections", {});
-      all[profileId] = Object.assign({ status: "pending", at: Date.now() }, data);
-      CC.store.set("connections", all);
-      return all[profileId];
-    },
-    withdrawConnection: function (profileId) {
-      var all = CC.store.get("connections", {});
-      delete all[profileId];
-      CC.store.set("connections", all);
-    },
-    connections: function () { return CC.store.get("connections", {}); },
-
     isSaved: function (kind, id) { return ((CC.store.get("saved", {}))[kind] || []).indexOf(id) > -1; },
     toggleSaved: function (kind, id) {
       var saved = CC.store.get("saved", {});
@@ -310,21 +296,7 @@
       CC.store.set(key, list);
     },
     has: function (key, id) { return CC.store.get(key, []).indexOf(id) > -1; },
-    list: function (key) { return CC.store.get(key, []); },
-
-    messages: function (profileId) { return (CC.store.get("messages", {}))[profileId] || []; },
-    addMessage: function (profileId, msg) {
-      var all = CC.store.get("messages", {});
-      (all[profileId] = all[profileId] || []).push(Object.assign({ at: Date.now() }, msg));
-      CC.store.set("messages", all);
-    },
-
-    addCall: function (call) {
-      var calls = CC.store.get("calls", []);
-      calls.push(Object.assign({ id: utils.uid("call"), at: Date.now(), status: "requested" }, call));
-      CC.store.set("calls", calls);
-    },
-    calls: function () { return CC.store.get("calls", []); }
+    list: function (key) { return CC.store.get(key, []); }
   };
 
   /* ================================================================
