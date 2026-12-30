@@ -10,7 +10,7 @@
  *   CC.api       – data service layer (Promise-based). Phase 2 swaps the
  *                  internals for fetch() calls; pages do not change.
  *   CC.auth      – demo session (UI only — NO real authentication)
- *   CC.activity  – demo user activity (connections, saved items, etc.)
+ *   CC.activity  – demo user activity (saved items, registrations, etc.)
  *   CC.icon      – inline SVG icon set
  *   CC.ui        – toast, modal, avatar, badges, empty/skeleton states
  *   CC.forms     – validation + serialisation
@@ -34,8 +34,7 @@
     appName: "Campus Connect",
     phase: 1,
     storagePrefix: "cc:",
-    apiLatency: 280, // simulated network delay so loading states are visible
-    demoOtp: "246810"
+    apiLatency: 280 // simulated network delay so loading states are visible
   };
 
   /* ================================================================
@@ -253,53 +252,32 @@
    * Auth — DEMO ONLY. No passwords are checked or stored.
    * ============================================================== */
   CC.auth = {
-    user: function () { return CC.store.get("user", null); },
-    current: function () { return CC.store.get("session", null) ? CC.auth.user() : null; },
+    user: function () { return CC.store.get("previewUser", null); },
+    current: function () { return CC.store.get("previewSession", null) ? CC.auth.user() : null; },
     isLoggedIn: function () { return !!CC.auth.current(); },
     saveUser: function (user) {
       var existing = CC.auth.user() || {};
       var merged = Object.assign({ id: "me", verification: "unverified", createdAt: Date.now() }, existing, user);
-      CC.store.set("user", merged);
+      CC.store.set("previewUser", merged);
       return merged;
     },
-    login: function (email) {
-      var user = CC.auth.user();
-      if (!user || (email && user.email !== email)) {
-        // Create a demo account on the fly so the demo always works.
-        var name = String(email || "demo.student").split("@")[0].replace(/[._-]+/g, " ")
-          .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-        user = {
-          name: name, email: email || "demo.student@kiet.edu", role: "student", department: "CSE",
-          batch: 2028, headline: "Student at Campus Connect", bio: "", skills: ["JavaScript", "Python"],
+    preview: function () {
+      if (!CC.auth.user()) {
+        CC.auth.saveUser({
+          name: "Demo Student", email: "student@example.invalid", role: "student", department: "CSE",
+          batch: 2028, headline: "Sample student profile", bio: "", skills: ["JavaScript", "Python"],
           openTo: ["Mentorship"], links: {}, verification: "unverified"
-        };
-        CC.store.set("user", null);
-        user = CC.auth.saveUser(user);
+        });
       }
-      CC.store.set("session", { email: user.email, at: Date.now() });
-      return user;
+      CC.store.set("previewSession", true);
     },
-    logout: function () { CC.store.remove("session"); }
+    logout: function () { CC.store.remove("previewSession"); }
   };
 
   /* ================================================================
    * Activity — demo interactions persisted in the browser
    * ============================================================== */
   CC.activity = {
-    connection: function (profileId) { return (CC.store.get("connections", {}))[profileId] || null; },
-    requestConnection: function (profileId, data) {
-      var all = CC.store.get("connections", {});
-      all[profileId] = Object.assign({ status: "pending", at: Date.now() }, data);
-      CC.store.set("connections", all);
-      return all[profileId];
-    },
-    withdrawConnection: function (profileId) {
-      var all = CC.store.get("connections", {});
-      delete all[profileId];
-      CC.store.set("connections", all);
-    },
-    connections: function () { return CC.store.get("connections", {}); },
-
     isSaved: function (kind, id) { return ((CC.store.get("saved", {}))[kind] || []).indexOf(id) > -1; },
     toggleSaved: function (kind, id) {
       var saved = CC.store.get("saved", {});
@@ -318,21 +296,7 @@
       CC.store.set(key, list);
     },
     has: function (key, id) { return CC.store.get(key, []).indexOf(id) > -1; },
-    list: function (key) { return CC.store.get(key, []); },
-
-    messages: function (profileId) { return (CC.store.get("messages", {}))[profileId] || []; },
-    addMessage: function (profileId, msg) {
-      var all = CC.store.get("messages", {});
-      (all[profileId] = all[profileId] || []).push(Object.assign({ at: Date.now() }, msg));
-      CC.store.set("messages", all);
-    },
-
-    addCall: function (call) {
-      var calls = CC.store.get("calls", []);
-      calls.push(Object.assign({ id: utils.uid("call"), at: Date.now(), status: "requested" }, call));
-      CC.store.set("calls", calls);
-    },
-    calls: function () { return CC.store.get("calls", []); }
+    list: function (key) { return CC.store.get(key, []); }
   };
 
   /* ================================================================
@@ -558,7 +522,7 @@
       photo = me && me.photo;
     }
     return '<span class="avatar avatar--' + (size || "md") + '" aria-hidden="true">' + SILHOUETTE +
-      (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : "") +
+      (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async">' : "") +
       "</span>";
   };
 
@@ -715,17 +679,6 @@
         if (wrap && wrap.classList.contains("has-error")) forms.validateField(e.target);
       }
     });
-    // Password visibility toggles
-    utils.$$("[data-toggle-password]", form).forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var input = utils.$(btn.dataset.togglePassword);
-        var show = input.type === "password";
-        input.type = show ? "text" : "password";
-        btn.setAttribute("aria-pressed", show);
-        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
-        btn.innerHTML = CC.icon(show ? "eye-off" : "eye");
-      });
-    });
     return form;
   };
 
@@ -746,17 +699,6 @@
       else if (!Array.isArray(out[cb.name])) out[cb.name] = [out[cb.name]];
     });
     return out;
-  };
-
-  /** Password strength 0–4 */
-  forms.passwordScore = function (pw) {
-    var s = 0;
-    if (!pw) return 0;
-    if (pw.length >= 8) s++;
-    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
-    if (/\d/.test(pw)) s++;
-    if (/[^A-Za-z0-9]/.test(pw)) s++;
-    return s;
   };
 
   /* ================================================================
@@ -897,6 +839,23 @@
     toggle: function () { layout.theme.set(layout.theme.get() === "dark" ? "light" : "dark"); }
   };
 
+  function navigation(user) {
+    if (!user) return [];
+    if (!CC.college || CC.college.student) return NAV.slice(1);
+    return CC.college.mentor ? [NAV[5]] : [];
+  }
+
+  function accountLinks(mobile) {
+    var links = CC.college
+      ? [[CC.college.accountHref, CC.college.accountLabel, "user"]]
+      : [["my-profile.html", "My Profile", "user"], ["verify.html", "Verification", "shield"]];
+    if (!CC.college && !mobile) links.push(["my-profile.html#activity", "Saved & Activity", "bookmark"]);
+    return links.map(function (link) {
+      var anchor = '<a ' + (mobile ? "" : 'role="menuitem" ') + 'href="' + link[0] + '">' + CC.icon(link[2]) + link[1] + '</a>';
+      return mobile ? "<li>" + anchor + "</li>" : anchor;
+    }).join("");
+  }
+
   function userMenu(user) {
     return '<div class="user-menu">' +
       '<button type="button" class="user-menu__trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu-list">' +
@@ -904,30 +863,31 @@
         '<span class="user-menu__name">' + esc(user.name.split(" ")[0]) + "</span>" + CC.icon("chevron-down") +
       "</button>" +
       '<div class="user-menu__list" id="user-menu-list" role="menu" hidden>' +
-        '<div class="user-menu__head"><strong>' + esc(user.name) + "</strong><span>" + esc(user.email) + "</span></div>" +
-        '<a role="menuitem" href="my-profile.html">' + CC.icon("user") + "My Profile</a>" +
-        '<a role="menuitem" href="verify.html">' + CC.icon("shield") + "Verification</a>" +
-        '<a role="menuitem" href="my-profile.html#activity">' + CC.icon("bookmark") + "Saved & Activity</a>" +
+        '<div class="user-menu__head"><strong>' + esc(user.name) + "</strong><span>" + esc(user.email || user.role || "") + "</span></div>" +
+        accountLinks(false) +
         '<button type="button" role="menuitem" data-logout>' + CC.icon("logout") + "Log out</button>" +
       "</div></div>";
   }
 
   function renderHeader(page) {
     var user = CC.auth.current();
-    var visibleNav = user ? NAV.slice(1) : [];
+    var visibleNav = navigation(user);
     var links = visibleNav.map(function (n) {
       return '<li><a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + n.label + "</a></li>";
     }).join("");
 
     var auth = user
       ? userMenu(user)
-      : '<a class="btn btn--ghost btn--sm hide-sm" href="login.html">Log in</a><a class="btn btn--primary btn--sm" href="register.html">Join now</a>';
+      : '<a class="btn btn--primary btn--sm" href="login.html">' + (CC.college ? "Sign in" : "Open demo") + "</a>";
 
     var banner = CC.store.get("bannerDismissed", false) ? "" :
       '<div class="demo-banner" role="note"><div class="container demo-banner__inner">' + CC.icon("info") +
-      "<span><strong>Phase 1 prototype</strong> · Sample data only · Login, registration, verification & messaging are UI demos (no backend).</span>" +
+      "<span><strong>Phase 1 prototype</strong> · Fictional preview only · Use sample data. Never enter personal information.</span>" +
       '<button type="button" class="icon-btn icon-btn--sm" data-dismiss-banner aria-label="Dismiss notice">' + CC.icon("x") + "</button></div></div>";
 
+    if (CC.college) {
+      banner = CC.college.practice ? '<div class="demo-banner" role="note"><div class="container demo-banner__inner"><span><strong>Local practice</strong> · Fictional accounts only · Data resets on restart</span></div></div>' : "";
+    }
     return banner +
       '<header class="site-header" id="site-header"><div class="container site-header__inner">' +
         '<a class="brand" href="index.html" aria-label="Campus Connect home">' + LOGO + '<span class="brand__text">Campus<span>Connect</span></span></a>' +
@@ -941,7 +901,7 @@
   }
 
   function renderDrawer(page, user) {
-    var visibleNav = user ? NAV.slice(1) : [];
+    var visibleNav = navigation(user);
     var links = visibleNav.map(function (n) {
       return '<li><a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + CC.icon(n.icon) + n.label + "</a></li>";
     }).join("");
@@ -950,18 +910,16 @@
     ].map(function (l) { return '<li><a href="' + l[0] + '">' + CC.icon(l[2]) + l[1] + "</a></li>"; }).join("");
 
     var account = user
-      ? '<li><a href="my-profile.html">' + CC.icon("user") + "My Profile</a></li>" +
-        '<li><a href="verify.html">' + CC.icon("shield") + "Verification</a></li>" +
+      ? accountLinks(true) +
         '<li><button type="button" data-logout>' + CC.icon("logout") + "Log out</button></li>"
-      : '<li><a href="login.html">' + CC.icon("login") + "Log in</a></li>" +
-        '<li><a href="register.html">' + CC.icon("user-plus") + "Create account</a></li>";
+      : '<li><a href="login.html">' + CC.icon("login") + (CC.college ? "Sign in" : "Open demo") + "</a></li>";
 
     return '<div class="drawer" id="mobile-drawer" aria-hidden="true">' +
       '<div class="drawer__backdrop" data-drawer-close></div>' +
       '<aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">' +
         '<div class="drawer__head"><a class="brand" href="index.html">' + LOGO + '<span class="brand__text">Campus<span>Connect</span></span></a>' +
         '<button type="button" class="icon-btn" data-drawer-close aria-label="Close menu">' + CC.icon("x") + "</button></div>" +
-        (user ? '<div class="drawer__user">' + ui.avatar({ id: "me", name: user.name }, "md") + "<div><strong>" + esc(user.name) + "</strong><span>" + esc(user.email) + "</span></div></div>" : "") +
+        (user ? '<div class="drawer__user">' + ui.avatar({ id: "me", name: user.name }, "md") + "<div><strong>" + esc(user.name) + "</strong><span>" + esc(user.email || user.role || "") + "</span></div></div>" : "") +
         '<nav aria-label="Mobile"><p class="drawer__label">Explore</p><ul class="drawer__list">' + links + "</ul>" +
         '<p class="drawer__label">Account</p><ul class="drawer__list">' + account + "</ul>" +
         '<p class="drawer__label">Help</p><ul class="drawer__list">' + extra + "</ul></nav>" +
@@ -974,6 +932,10 @@
     var items = !loggedIn
       ? [NAV[0], meItem]
       : [NAV[1], NAV[5], NAV[2], NAV[4], meItem];
+    if (CC.college && loggedIn && !CC.college.student) {
+      meItem.href = CC.college.accountHref;
+      items = navigation(CC.auth.current()).concat([meItem]);
+    }
     return '<nav class="bottom-nav" aria-label="Quick navigation">' + items.map(function (n) {
       return '<a href="' + n.href + '"' + (n.page === page ? ' aria-current="page"' : "") + ">" + CC.icon(n.icon) + "<span>" + (n.short || n.label) + "</span></a>";
     }).join("") + "</nav>";
@@ -1003,10 +965,19 @@
       { title: "Career opportunities", description: "Explore internships, jobs and certifications", href: "opportunities.html", icon: "briefcase", requiresAuth: true, keywords: "career internship jobs certification hiring" },
       { title: "Learning library", description: "Find notes, roadmaps and study resources", href: "resources.html", icon: "book", requiresAuth: true, keywords: "learning notes resources papers courses" },
       { title: "My profile", description: "View your profile and saved activity", href: "my-profile.html", icon: "user", requiresAuth: true, keywords: "profile account saved settings" },
-      { title: "Create account", description: "Start a Campus Connect demo profile", href: "register.html", icon: "user-plus", keywords: "signup register join account" },
+      { title: "Open demo", description: "Try a fictional profile", href: "login.html", icon: "user-plus", keywords: "signup register join account" },
       { title: "About Campus Connect", description: "Understand the project and its scope", href: "about.html", icon: "info", keywords: "about project vision scope" },
       { title: "Help centre", description: "Read frequently asked questions", href: "faq.html", icon: "message", keywords: "help support faq questions" }
     ];
+    if (CC.college) commands = commands.filter(function (item) {
+      if (item.href === "login.html") {
+        item.title = "Sign in";
+        item.description = "KIET account access";
+        return !CC.session;
+      }
+      if (item.href === "my-profile.html") item.description = "Edit your directory listing and professional profiles";
+      return !item.requiresAuth || CC.college.canVisit(item.href);
+    });
     function draw(query) {
       var q = String(query || "").trim().toLowerCase();
       var filtered = commands.filter(function (item) {
@@ -1058,6 +1029,15 @@
         return '<li><a href="' + l[0] + '">' + l[1] + "</a></li>";
       }).join("") + "</ul></div>";
     }
+    if (CC.college) {
+      var links = navigation(CC.auth.current()).map(function (n) { return [n.href, n.label]; });
+      return '<footer class="site-footer"><div class="container"><div class="footer__grid">' +
+        '<div class="footer__brand"><a class="brand" href="index.html">' + LOGO + '</a><p>Campus Connect · Independent KIET student project</p></div>' +
+        (links.length ? col("Explore", links) : "") +
+        col("Account", [CC.session ? [CC.college.accountHref, CC.college.accountLabel] : ["login.html", "Sign in"]]) +
+        col("Help", [["about.html", "About"], ["faq.html", "FAQ"], ["privacy.html", "Privacy"], ["terms.html", "Terms"]]) +
+        '</div><div class="footer__bottom"><p>© ' + year + ' Campus Connect</p><p>Sign out before leaving a shared device.</p></div></div></footer>';
+    }
     return '<footer class="site-footer"><div class="container">' +
       '<div class="footer__grid">' +
         '<div class="footer__brand"><a class="brand" href="index.html">' + LOGO + '<span class="brand__text">Campus<span>Connect</span></span></a>' +
@@ -1065,7 +1045,7 @@
           '<div class="footer__social"><a class="icon-btn" href="#" aria-label="LinkedIn (demo link)">' + CC.icon("linkedin") + '</a><a class="icon-btn" href="#" aria-label="GitHub (demo link)">' + CC.icon("github") + '</a><a class="icon-btn" href="contact.html" aria-label="Email us">' + CC.icon("mail") + "</a></div>" +
         "</div>" +
         col("Explore", [["campus-hub.html", "Campus Hub"], ["opportunities.html", "Opportunities"], ["resources.html", "Resources"], ["events.html", "Events"]]) +
-        col("Account", [["register.html", "Create account"], ["login.html", "Log in"], ["verify.html", "Verify profile"], ["my-profile.html", "My profile"]]) +
+        col("Account", [["login.html", "Open demo"], ["verify.html", "College access"], ["my-profile.html", "My profile"]]) +
         col("Company", [["about.html", "About"], ["contact.html", "Contact"], ["faq.html", "FAQ"], ["coming-soon.html", "Roadmap"]]) +
         col("Legal", [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"]]) +
       "</div>" +
@@ -1116,6 +1096,7 @@
     // Logout
     utils.$$("[data-logout]").forEach(function (b) {
       b.addEventListener("click", function () {
+        if (CC.college) return CC.auth.logout();
         CC.auth.logout();
         CC.store.set("flash", { message: "You have been logged out.", type: "info" });
         window.location.href = "index.html";

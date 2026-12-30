@@ -7,14 +7,22 @@ require("dotenv").config({ path: path.resolve(__dirname, "../.env"), quiet: true
 const mongoose = require("mongoose");
 const { ConfigError, loadConfig } = require("./config");
 const { connectDatabase } = require("./database");
+const { scanWithClamAV } = require("./attachments");
+const { checkIndexes } = require("./indexes");
+const { discover } = require("./auth/identity");
 const { createApp } = require("./app");
 
 async function start() {
   const config = loadConfig();
+  const client = config.identity ? await discover(config.identity) : null;
+  const alumniClient = config.identity?.alumni ? await discover(config.identity.alumni) : null;
   await connectDatabase(config);
+  if (config.environment === "production") await checkIndexes();
 
   let draining = false;
   const app = createApp({
+    identity: config.identity, client, alumniClient,
+    scan: config.scanFiles ? scanWithClamAV : null,
     allowedOrigins: config.allowedOrigins,
     rateLimitPerMinute: config.rateLimitPerMinute,
     isDatabaseReady: () => !draining && mongoose.connection.readyState === 1
@@ -49,7 +57,7 @@ async function start() {
 
 start().catch(async error => {
   const reason = error instanceof ConfigError ? error.message :
-    error.code === "EADDRINUSE" ? "PORT is already in use." : "Check MongoDB connectivity and server configuration.";
+    error.code === "EADDRINUSE" ? "PORT is already in use." : "Check college sign-in, MongoDB connectivity and database indexes.";
   console.error("Campus Connect API could not start:", reason);
   process.exitCode = 1;
   await mongoose.disconnect().catch(() => {});

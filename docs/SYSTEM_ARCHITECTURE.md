@@ -1,29 +1,36 @@
-# Campus Connect architecture
+# How the KIET portal works
 
-The website and API run independently. The shared sample file is a development input. Seeding MongoDB does not change the website.
+The Node service serves a same-origin portal and its API. The repository root contains a separate fictional public preview. No demo account, session, message or badge is imported.
 
 ```mermaid
 flowchart TD
-    F["Sample data.js"] --> C["Browser CC.api"]
-    C --> P["HTML page controllers"]
-    P --> L["Local demo state"]
-    F --> S["Development seed"]
-    S --> D[("MongoDB profiles")]
-    T["HTTP client"] --> A["Express /api/v1"]
-    A --> H["Health probes"]
-    A --> R["Profile queries"]
-    R --> M["Mongoose"]
-    M --> D
+    A["College sign-in"] --> B{"Verified KIET Google account?"}
+    B -->|No| C["Access denied"]
+    B -->|Yes| D{"Designated reviewer?"}
+    D -->|Yes| E["Staff review queue"]
+    D -->|No| F{"Student address format?"}
+    F -->|No| C
+    F -->|Yes| G["Enrollment record"]
+    E -->|Roster decision| G
+    G --> H{"Current approval and fresh session?"}
+    H -->|No| I["Status only or sign in again"]
+    H -->|Yes| J["Student directory"]
+    J --> K["Optional listing"]
+    E -->|Degree and identity check| L["Private graduate invitation"]
+    L --> M{"Matching verified Gmail and code?"}
+    M -->|No| C
+    M -->|Yes| N["Mentor profile and replies"]
+    N --> O["Direct conversations"]
+    J --> O
 ```
 
-## Service lifecycle
+1. [Startup](../server/src/index.js) validates configuration, discovers Google endpoints, connects to MongoDB and checks production indexes.
+2. [Express](../server/src/app.js) serves only the portal's public folder. It applies headers, request logging, limits, origin rules and permission checks.
+3. [Sign-in](../server/src/routes/access.js) consumes a one-time login flow. [Sessions](../server/src/auth/sessions.js) check expiry, role and enrollment revision.
+4. [Staff decisions](../server/src/routes/reviews.js) update the enrollment record atomically. Old student cookies stop working on the next request.
+5. [Profile writes](../server/src/routes/my-profile.js) use the signed-in member’s own ID. [Directory reads](../server/src/routes/profiles.js) join profiles to valid approvals before sorting, counting and pagination.
 
-1. `src/config.js` validates environment settings. `src/database.js` sets a five-second server selection timeout and a five-second default query time limit. These limits apply separately. The overall HTTP request can take longer.
-2. `src/index.js` connects before opening the HTTP listener. Startup fails if the initial database connection or port binding fails.
-3. `src/app.js` adds request IDs, logging, Helmet and exact-origin checks. Liveness and readiness have their own routes outside the client quota. Other API requests pass through rate limiting and bounded JSON parsing.
-4. The profile router checks filters and ID format, limits returned fields and paginates lists. Readiness and database routes check connection state before work. `src/http.js` formats public errors and writes one structured request record on response close.
-5. SIGINT or SIGTERM marks the process as draining, stops new connections and closes MongoDB after HTTP work completes. The shutdown deadline is ten seconds.
+6. [Graduate enrollment](../server/src/routes/alumni.js) binds a staff-verified invitation to an exact personal Gmail account. Alumni sign in through a separate client.
+7. [Chat](../server/src/routes/chats.js) checks both members and both block directions on sends, reads and downloads. [File checks](../server/src/attachments.js) run before storage.
 
-## Integration boundary
-
-The browser expects arrays, synchronous lookups and multi-select filters. The current API returns a page and pagination metadata. Introduce a shared adapter and explicit detail fetches before connecting Campus Hub. Handle empty pages, loading, rejected requests and retries in the existing UI. Add verified backend identity before enabling any personal actions.
+See the [file map](../server/README.md), [API](API_DOCUMENTATION.md) and [data model](DATABASE_SCHEMA.md).

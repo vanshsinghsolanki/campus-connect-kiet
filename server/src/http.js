@@ -31,7 +31,7 @@ function requestLog(write) {
 function publicError(error) {
   if (error instanceof ApiError) return error;
   if (error.type === "entity.too.large") {
-    return new ApiError(413, "BODY_TOO_LARGE", "JSON body exceeds 16 KiB.");
+    return new ApiError(413, "BODY_TOO_LARGE", "Request too large. Files can be up to 8 MiB and JSON up to 16 KiB.");
   }
   if (error.status === 415) {
     return new ApiError(415, "UNSUPPORTED_ENCODING", "Unsupported request encoding.");

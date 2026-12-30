@@ -21,7 +21,11 @@ CC.page(["people", "campus-hub"], function () {
     u.$("#verification-options").innerHTML = meta.verification.map(function (v) {
       return '<label class="check"><input type="checkbox" name="verification" value="' + v.code + '"><span>' + esc(v.name) + "</span><small>" + countBy("verification", v.code) + "</small></label>";
     }).join("");
-    u.$("#f-department").insertAdjacentHTML("beforeend", L.options(meta.departments));
+    var departments = meta.departments.slice();
+    profiles.forEach(function (p) {
+      if (!departments.some(function (d) { return d.code === p.department; })) departments.push({ code: p.department, name: p.department });
+    });
+    u.$("#f-department").insertAdjacentHTML("beforeend", L.options(departments));
 
     var batches = profiles.map(function (p) { return p.batch; })
       .filter(function (v, i, a) { return a.indexOf(v) === i; })
@@ -82,7 +86,6 @@ CC.page(["people", "campus-hub"], function () {
       }
     });
 
-    document.addEventListener("cc:connection", function () { listing.refresh(); });
     document.addEventListener("cc:saved", function () { if (listing.state().saved.length) listing.refresh(); });
-  });
+  }).catch(function (error) { summary.textContent = error.message; grid.replaceChildren(); });
 });

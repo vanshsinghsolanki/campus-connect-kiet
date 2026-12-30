@@ -11,8 +11,11 @@ const { connectDatabase } = require("./database");
 const Profile = require("./models/profile");
 
 async function seed() {
+  if (process.env.NODE_ENV === "production") throw new ConfigError("Sample seeding is disabled in production.");
   const config = loadConfig();
-  if (config.environment === "production") throw new ConfigError("Sample seeding is disabled in production.");
+  if (!/^mongodb:\/\/127\.0\.0\.1:\d{1,5}\/campus_connect_(?:demo|test(?:_[a-f0-9-]{36})?)$/.test(config.mongodbUri)) {
+    throw new ConfigError("Use a separate local campus_connect_demo database for samples.");
+  }
   const dataPath = path.resolve(__dirname, "../../assets/js/data.js");
   const sandbox = { window: {} };
   vm.runInNewContext(fs.readFileSync(dataPath, "utf8"), sandbox, {

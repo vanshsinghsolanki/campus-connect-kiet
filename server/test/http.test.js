@@ -24,7 +24,7 @@ async function checkError(response, status, code) {
 
 test("readiness follows database state and unavailable reads do not reach the model", async t => {
   let ready = false;
-  const get = await serve(t, { ProfileModel: {}, isDatabaseReady: () => ready });
+  const get = await serve(t, { isDatabaseReady: () => ready });
   assert.equal((await get("/health/live")).status, 200);
   await checkError(await get("/health/ready"), 503, "NOT_READY");
   await checkError(await get("/profiles/p001"), 503, "NOT_READY");
@@ -35,7 +35,7 @@ test("readiness follows database state and unavailable reads do not reach the mo
 
 test("profile limits return retry guidance without interrupting probes", async t => {
   const get = await serve(t, { rateLimitPerMinute: 1, isDatabaseReady: () => true });
-  await checkError(await get("/profiles?limit=0"), 400, "INVALID_QUERY");
+  await checkError(await get("/profiles?limit=0"), 503, "SIGN_IN_DISABLED");
   const response = await get("/profiles");
   await checkError(response, 429, "RATE_LIMITED");
   assert.ok(Number(response.headers.get("retry-after")) > 0);
@@ -62,15 +62,14 @@ test("bad JSON and oversized requests have stable errors without payload details
   const post = body => call("/profiles", { method: "POST", headers: { "Content-Type": "application/json" }, body });
   await checkError(await post('{"private-value":oops}'), 400, "BAD_REQUEST");
   await checkError(await post(JSON.stringify({ value: "x".repeat(16384) })), 413, "BODY_TOO_LARGE");
-  await checkError(await post("{}"), 404, "NOT_FOUND");
+  await checkError(await post("{}"), 403, "INVALID_REQUEST");
 });
 
 test("unexpected failures log a matching request ID without query, profile ID or credentials", async t => {
   const records = [];
   const get = await serve(t, {
-    isDatabaseReady: () => true,
-    log: line => records.push(JSON.parse(line)),
-    ProfileModel: { findOne() { throw Object.assign(new Error("private-value"), { code: "private-value" }); } }
+    isDatabaseReady: () => { throw new Error("private-value"); },
+    log: line => records.push(JSON.parse(line))
   });
   const response = await get("/profiles/private-value?q=private-value", {
     headers: { Authorization: "Bearer private-value", "X-Request-ID": "private-value" }
@@ -84,4 +83,31 @@ test("unexpected failures log a matching request ID without query, profile ID or
   assert.equal(entry.method, "GET");
   assert.ok(entry.durationMs >= 0);
   assert.doesNotMatch(JSON.stringify(records), /private-value/);
+});
+
+test("portal never serves the environment, server files or the demo sign-in paths", async t => {
+  const call = await serve(t, { isDatabaseReady: () => true });
+  for (const path of ["/.env", "/src/index.js", "/test-support/college.js", "/test-support/local.js",
+    "/test-support/preview.js", "/sample.txt", "/assets/js/data.js", "/assets/js/pages/login.js", "/assets/js/pages/messages.js", "/.git/config"]) {
+    assert.equal((await call("/../.." + path)).status, 404);
+  }
+  const shell = await call("/../../register.html");
+  assert.match(await shell.text(), /College sign-in/);
+  assert.equal(shell.headers.get("cache-control"), "no-store");
+  assert.match(shell.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+  await checkError(await call("/profiles"), 503, "SIGN_IN_DISABLED");
+});
+
+test("KIET homepage is public and protected screens require a server session", async t => {
+  const call = await serve(t, {});
+  const home = await (await call("/../../")).text();
+  assert.match(home, /KIET Deemed to be University/);
+  assert.match(home, /college\.js/);
+  assert.doesNotMatch(home, /Choose a test account|<script>/);
+  const guest = { redirect: "manual", headers: { cookie: "cc-session=preview" } };
+  for (const page of ["messages", "my-profile", "admin", "profile", "campus-hub", "events", "resources", "opportunities"]) {
+    const res = await call("/../../" + page + ".html", guest);
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get("location"), "/login.html");
+  }
 });

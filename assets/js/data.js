@@ -70,8 +70,7 @@ window.CC_DATA = {
         { title: "SDE Intern", org: "Amazon", period: "Summer 2020" }
       ],
       achievements: ["ICPC Regionalist 2019", "Smart India Hackathon Winner 2020"],
-      email: "aarav.sharma@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 412, callAvailable: true
+      links: { linkedin: "#", github: "#" }, connections: 412
     },
     {
       id: "p002", photo: "assets/img/avatars/p002.jpg", name: "Priya Nair", role: "senior", department: "CSE", batch: 2027,
@@ -85,8 +84,7 @@ window.CC_DATA = {
         { title: "Lead", org: "GDSC Campus Chapter", period: "2025 – Present" }
       ],
       achievements: ["Google Summer of Code 2025", "Best Paper — Student Track, NLPConf"],
-      email: "priya.nair@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 286, callAvailable: true
+      links: { linkedin: "#", github: "#" }, connections: 286
     },
     {
       id: "p003", photo: "assets/img/avatars/p003.jpg", name: "Rohan Verma", role: "student", department: "IT", batch: 2029,
@@ -97,8 +95,7 @@ window.CC_DATA = {
       openTo: ["Project Collaboration", "Study Groups"],
       experience: [],
       achievements: ["College Coding Contest — Top 20"],
-      email: "rohan.verma@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 58, callAvailable: false
+      links: { linkedin: "#", github: "#" }, connections: 58
     },
     {
       id: "p004", photo: "assets/img/avatars/p004.jpg", name: "Sneha Iyer", role: "alumni", department: "ECE", batch: 2019,
@@ -112,8 +109,7 @@ window.CC_DATA = {
         { title: "Design Engineer", org: "Texas Instruments", period: "2019 – 2022" }
       ],
       achievements: ["MS Admit — Georgia Tech (deferred)", "University Gold Medalist"],
-      email: "sneha.iyer@example.com",
-      links: { linkedin: "#", github: "" }, connections: 530, callAvailable: true
+      links: { linkedin: "#", github: "" }, connections: 530
     },
     {
       id: "p005", photo: "assets/img/avatars/p005.jpg", name: "Kabir Singh", role: "senior", department: "ME", batch: 2027,
@@ -127,8 +123,7 @@ window.CC_DATA = {
         { title: "Captain", org: "Formula Student Team", period: "2025 – Present" }
       ],
       achievements: ["Formula Bharat 2025 — Top 10"],
-      email: "kabir.singh@example.com",
-      links: { linkedin: "#", github: "" }, connections: 190, callAvailable: true
+      links: { linkedin: "#", github: "" }, connections: 190
     },
     {
       id: "p006", photo: "assets/img/avatars/p006.jpg", name: "Ananya Gupta", role: "alumni", department: "MBA", batch: 2022,
@@ -142,8 +137,7 @@ window.CC_DATA = {
         { title: "Associate PM", org: "Swiggy", period: "2022 – 2023" }
       ],
       achievements: ["Case Competition Winner — IIM Fest 2021"],
-      email: "ananya.gupta@example.com",
-      links: { linkedin: "#", github: "" }, connections: 610, callAvailable: true
+      links: { linkedin: "#", github: "" }, connections: 610
     },
     {
       id: "p007", photo: "assets/img/avatars/p007.jpg", name: "Vikram Rao", role: "student", department: "CSE", batch: 2028,
@@ -154,8 +148,7 @@ window.CC_DATA = {
       openTo: ["Study Groups", "Mentorship"],
       experience: [{ title: "Coordinator", org: "Coding Club", period: "2025 – Present" }],
       achievements: ["Codeforces Expert (1750)", "CodeChef 4★"],
-      email: "vikram.rao@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 144, callAvailable: false
+      links: { linkedin: "#", github: "#" }, connections: 144
     },
     {
       id: "p008", photo: "assets/img/avatars/p008.jpg", name: "Meera Joshi", role: "alumni", department: "IT", batch: 2020,
@@ -169,8 +162,7 @@ window.CC_DATA = {
         { title: "UX Designer", org: "Zomato", period: "2020 – 2022" }
       ],
       achievements: ["Adobe Design Achievement Award"],
-      email: "meera.joshi@example.com",
-      links: { linkedin: "#", github: "" }, connections: 475, callAvailable: true
+      links: { linkedin: "#", github: "" }, connections: 475
     },
     {
       id: "p009", photo: "assets/img/avatars/p009.jpg", name: "Arjun Mehta", role: "senior", department: "IT", batch: 2027,
@@ -181,8 +173,7 @@ window.CC_DATA = {
       openTo: ["Project Collaboration", "Freelance"],
       experience: [{ title: "Full-Stack Intern", org: "Startup (YC W24)", period: "Summer 2025" }],
       achievements: ["HackCampus 2025 — 1st Place"],
-      email: "arjun.mehta@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 233, callAvailable: true
+      links: { linkedin: "#", github: "#" }, connections: 233
     },
     {
       id: "p010", photo: "assets/img/avatars/p010.jpg", name: "Fatima Khan", role: "student", department: "ECE", batch: 2028,
@@ -193,8 +184,7 @@ window.CC_DATA = {
       openTo: ["Project Collaboration"],
       experience: [],
       achievements: ["Robotics Club — Best Project 2025"],
-      email: "fatima.khan@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 76, callAvailable: false
+      links: { linkedin: "#", github: "#" }, connections: 76
     },
     {
       id: "p011", photo: "assets/img/avatars/p011.jpg", name: "Rahul Desai", role: "alumni", department: "CE", batch: 2018,
@@ -208,8 +198,7 @@ window.CC_DATA = {
         { title: "Site Engineer", org: "L&T Construction", period: "2018 – 2021" }
       ],
       achievements: ["GATE AIR 312 (2018)"],
-      email: "rahul.desai@example.com",
-      links: { linkedin: "#", github: "" }, connections: 320, callAvailable: true
+      links: { linkedin: "#", github: "" }, connections: 320
     },
     {
       id: "p012", photo: "assets/img/avatars/p012.jpg", name: "Ishita Banerjee", role: "senior", department: "CSE", batch: 2027,
@@ -220,8 +209,7 @@ window.CC_DATA = {
       openTo: ["Mentorship", "Study Groups"],
       experience: [{ title: "Summer Analyst", org: "Goldman Sachs", period: "Summer 2025" }],
       achievements: ["AWS Certified Solutions Architect", "Pre-Placement Offer — Goldman Sachs"],
-      email: "ishita.banerjee@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 298, callAvailable: true
+      links: { linkedin: "#", github: "#" }, connections: 298
     },
     {
       id: "p013", photo: "assets/img/avatars/p013.jpg", name: "Dev Patel", role: "student", department: "EE", batch: 2029,
@@ -232,8 +220,7 @@ window.CC_DATA = {
       openTo: ["Study Groups", "Research"],
       experience: [],
       achievements: [],
-      email: "dev.patel@example.com",
-      links: { linkedin: "#", github: "" }, connections: 34, callAvailable: false
+      links: { linkedin: "#", github: "" }, connections: 34
     },
     {
       id: "p014", photo: "assets/img/avatars/p014.jpg", name: "Neha Kulkarni", role: "alumni", department: "CSE", batch: 2023,
@@ -247,8 +234,7 @@ window.CC_DATA = {
         { title: "Data Science Intern", org: "Flipkart", period: "Summer 2022" }
       ],
       achievements: ["Kaggle Competitions Expert"],
-      email: "neha.kulkarni@example.com",
-      links: { linkedin: "#", github: "#" }, connections: 388, callAvailable: true
+      links: { linkedin: "#", github: "#" }, connections: 388
     },
     {
       id: "p015", photo: "assets/img/avatars/p015.jpg", name: "Siddharth Rao", role: "student", department: "MBA", batch: 2027,
@@ -259,8 +245,7 @@ window.CC_DATA = {
       openTo: ["Project Collaboration", "Networking"],
       experience: [{ title: "Analyst", org: "Infosys", period: "2023 – 2025" }],
       achievements: ["E-Summit 2025 Organizer"],
-      email: "siddharth.rao@example.com",
-      links: { linkedin: "#", github: "" }, connections: 120, callAvailable: true
+      links: { linkedin: "#", github: "" }, connections: 120
     },
     {
       id: "p016", photo: "assets/img/avatars/p016.jpg", name: "Tanvi Reddy", role: "senior", department: "ECE", batch: 2027,
@@ -271,8 +256,7 @@ window.CC_DATA = {
       openTo: ["Study Groups", "GATE Guidance"],
       experience: [{ title: "Intern", org: "ISRO", period: "Summer 2025" }],
       achievements: ["ISRO Internship 2025"],
-      email: "tanvi.reddy@example.com",
-      links: { linkedin: "#", github: "" }, connections: 167, callAvailable: true
+      links: { linkedin: "#", github: "" }, connections: 167
     }
   ],
 

@@ -1,5 +1,7 @@
 "use strict";
 
+const { platforms } = require("../../../assets/js/profile-links");
+
 const mongoose = require("mongoose");
 
 const experienceSchema = new mongoose.Schema({
@@ -17,6 +19,8 @@ const profileSchema = new mongoose.Schema({
     trim: true,
     match: /^[A-Za-z0-9_-]{1,40}$/
   },
+  guidance: { type: String, trim: true, maxlength: 800 },
+  published: { type: Boolean, default: false },
   photo: { type: String, default: "", maxlength: 500 },
   name: { type: String, required: true, trim: true, maxlength: 100 },
   role: { type: String, required: true, enum: ["student", "senior", "alumni"] },
@@ -31,10 +35,14 @@ const profileSchema = new mongoose.Schema({
   openTo: { type: [{ type: String, trim: true, maxlength: 60 }], default: [] },
   experience: { type: [experienceSchema], default: [] },
   achievements: { type: [{ type: String, trim: true, maxlength: 160 }], default: [] },
-  links: {
-    linkedin: { type: String, default: "", maxlength: 500 },
-    github: { type: String, default: "", maxlength: 500 }
-  },
+  interests: new mongoose.Schema({
+    intro: String, goals: [String], interests: [String], skills: [String],
+    learning: [String], level: String, collaboration: [String]
+  }, { _id: false, strict: "throw" }),
+  ideas: { type: [new mongoose.Schema({
+    id: String, title: String, description: String, type: String, skills: [String]
+  }, { _id: false, strict: "throw" })], default: undefined },
+  links: Object.fromEntries(platforms.map(({ key }) => [key, { type: String, maxlength: 500 }])),
   connections: { type: Number, default: 0, min: 0 },
   callAvailable: { type: Boolean, default: false },
   email: { type: String, default: "", select: false, trim: true, lowercase: true, maxlength: 254 }

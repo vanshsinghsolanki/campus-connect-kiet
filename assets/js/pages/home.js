@@ -6,7 +6,7 @@ CC.page("home", function () {
   var featured = u.$("#featured-people");
   var opps = u.$("#home-opps");
   var events = u.$("#home-events");
-  var memberSections = CC.auth.isLoggedIn();
+  var memberSections = CC.college ? CC.college.student : CC.auth.isLoggedIn();
   if (memberSections) {
     u.$("#home-featured-section").hidden = false;
     u.$("#home-opportunities-section").hidden = false;
@@ -39,11 +39,15 @@ CC.page("home", function () {
     u.$("#hero-visual").innerHTML = pick.map(function (p, i) {
       var tags = ['<span class="badge badge--success">Open to referrals</span>', '<span class="badge badge--accent">Mentoring</span>', '<span class="badge badge--primary">Portfolio reviews</span>'];
       return '<div class="card float-card"><div class="mini-row">' + ui.avatar(p, "lg") +
-        "<div><strong>" + esc(p.name) + ui.verificationBadge(p.verification, true) + "</strong><span>" + esc(p.headline) + "</span></div></div>" +
+        "<div><strong>" + esc(p.name) + (CC.college ? "" : ui.verificationBadge(p.verification, true)) + "</strong><span>" + esc(p.headline) + "</span></div></div>" +
         '<div class="badge-row">' + ui.roleBadge(p.role) + tags[i] + "</div></div>";
     }).join("");
 
-    if (memberSections) {
+    if (memberSections && CC.college) {
+      CC.college.api("profiles?limit=4").then(function (result) {
+        featured.innerHTML = result.data.map(C.profileCard).join("") || '<p>No published profiles yet.</p>';
+      }).catch(function (err) { featured.textContent = err.message; });
+    } else if (memberSections) {
       var list = profiles
         .filter(function (p) { return p.verification === "verified" && p.role !== "student"; })
         .slice(0, 4);
@@ -66,15 +70,6 @@ CC.page("home", function () {
         .sort(function (a, b) { return a.date.localeCompare(b.date); })
         .slice(0, 3);
       events.innerHTML = upcoming.length ? upcoming.map(C.eventCard).join("") : ui.empty({ icon: "calendar", title: "No upcoming events" });
-    });
-  }
-
-  // Keep connect buttons in sync after a request is sent / withdrawn
-  if (memberSections) {
-    document.addEventListener("cc:connection", function () {
-      CC.api.profiles.list().then(function (profiles) {
-        featured.innerHTML = profiles.filter(function (p) { return p.verification === "verified" && p.role !== "student"; }).slice(0, 4).map(C.profileCard).join("");
-      });
     });
   }
 });
